@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MERCH FACTORY — Tervezőstúdió</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;900&family=Space+Mono&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0e0e12;--p1:#15151c;--p2:#1d1d26;--p3:#272733;--bdr:#30304a;--acc:#ff4422;--gld:#d4a020;--grn:#22c46a;--txt:#e8e4f0;--dim:#64607a;--dim2:#3c3a50}
+body{background:var(--bg);color:var(--txt);font-family:'Barlow Condensed',sans-serif;min-height:100vh;overflow-x:hidden}
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.022}
+button{font-family:'Barlow Condensed',sans-serif;cursor:pointer}
+#hdr{display:flex;align-items:center;justify-content:space-between;padding:11px 26px;background:var(--p1);border-bottom:1px solid var(--bdr);position:sticky;top:0;z-index:100}
+#hdr h1{font-size:1.8rem;font-weight:900;letter-spacing:5px;text-transform:uppercase}
+#hdr h1 span{color:var(--acc)}
+#hdr p{font-size:0.57rem;color:var(--dim);font-family:'Space Mono',monospace;letter-spacing:1px;margin-top:1px}
+#hdr-btns{display:flex;gap:7px;align-items:center}
+.btn{font-weight:700;font-size:0.7rem;letter-spacing:2px;text-transform:uppercase;padding:7px 13px;border:1px solid var(--bdr);background:transparent;color:var(--txt);transition:all .12s}
+.btn:hover{background:var(--p2);border-color:var(--dim)}
+.btn.red{background:var(--acc);color:#fff;border-color:var(--acc)}
+.btn.red:hover{background:#cc3311}
+.btn.grn{background:var(--grn);color:#fff;border-color:var(--grn);font-size:0.85rem;padding:10px 22px;letter-spacing:3px}
+.btn.grn:hover{background:#1aaa58}
+.btn.sm{padding:5px 9px;font-size:0.63rem}
+.btn.del{border-color:#c02020;color:#c02020}
+.btn.del:hover{background:#c02020;color:#fff}
+.btn.gld{border-color:rgba(212,160,32,.5);color:var(--gld)}
+.btn.gld:hover{background:rgba(212,160,32,.1)}
+
+/* CART BUTTON */
+.cart-btn{position:relative;font-weight:700;font-size:0.7rem;letter-spacing:2px;text-transform:uppercase;padding:7px 14px;border:1px solid var(--grn);background:transparent;color:var(--grn);transition:all .12s;display:flex;align-items:center;gap:6px}
+.cart-btn:hover{background:rgba(34,196,106,.1)}
+.cart-badge{position:absolute;top:-7px;right:-7px;background:var(--acc);color:#fff;font-size:0.55rem;font-weight:900;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 3px;border:2px solid var(--bg);display:none}
+.cart-badge.show{display:flex}
+
+#app{display:grid;grid-template-columns:252px 1fr 262px;height:calc(100vh - 52px)}
+.pnl{background:var(--p1);padding:15px 12px;display:flex;flex-direction:column;gap:13px;overflow-y:auto}
+.pnl.L{border-right:1px solid var(--bdr)}
+.pnl.R{border-left:1px solid var(--bdr)}
+.sec{display:flex;flex-direction:column;gap:7px}
+.sh{font-size:0.58rem;font-family:'Space Mono',monospace;letter-spacing:3px;text-transform:uppercase;color:var(--dim);padding-bottom:6px;border-bottom:1px solid var(--bdr)}
+
+.tabs{display:flex;border-bottom:1px solid var(--bdr);margin-bottom:4px;flex-wrap:wrap}
+.tab{flex:1;padding:8px 4px;font-weight:700;font-size:0.62rem;letter-spacing:1.2px;text-transform:uppercase;border:none;background:transparent;color:var(--dim);border-bottom:2px solid transparent;transition:all .12s;margin-bottom:-1px;white-space:nowrap}
+.tab:hover{color:var(--txt)}
+.tab.on{color:var(--acc);border-bottom-color:var(--acc)}
+.tabpanel{display:none;flex-direction:column;gap:13px}
+.tabpanel.on{display:flex}
+
+.gg{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.gb{border:1px solid var(--bdr);background:var(--p2);padding:9px 5px 7px;display:flex;flex-direction:column;align-items:center;gap:3px;transition:all .12s;font-size:0.62rem;color:var(--dim);text-transform:uppercase;letter-spacing:1px;font-weight:700}
+.gb:hover{border-color:var(--dim);color:var(--txt)}
+.gb.on{border-color:var(--acc);color:var(--acc);background:rgba(255,68,34,.07)}
+.gb.gon{border-color:rgba(212,160,32,.5);color:var(--gld)}
+.gb.gon.on{background:rgba(212,160,32,.08)}
+.gb svg{width:34px;height:34px}
+.gb .gicon{font-size:1.7rem;line-height:1}
+
+.vt{display:flex}
+.vb{flex:1;padding:8px;font-weight:700;font-size:0.68rem;letter-spacing:2px;text-transform:uppercase;border:1px solid var(--bdr);background:var(--p2);color:var(--dim);transition:all .12s}
+.vb:last-child{border-left:none}
+.vb:hover{color:var(--txt)}
+.vb.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+
+.sws{display:flex;flex-wrap:wrap;gap:6px}
+.sw{width:23px;height:23px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:transform .1s;position:relative;flex-shrink:0}
+.sw:hover{transform:scale(1.18)}
+.sw.on::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--acc)}
+input[type=color]{cursor:pointer;background:none;border:1px solid var(--bdr);padding:1px;width:30px;height:21px}
+
+.uz{border:1px dashed var(--dim2);padding:13px 9px;text-align:center;cursor:pointer;background:var(--p2);transition:all .12s}
+.uz:hover,.uz.dg{border-color:var(--acc);background:rgba(255,68,34,.05)}
+.uz input{display:none}
+.ui{font-size:1.5rem;margin-bottom:3px}
+.ut{font-size:0.62rem;color:var(--dim);font-family:'Space Mono',monospace;line-height:1.55}
+.ut strong{color:var(--acc)}
+
+.libg{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;max-height:110px;overflow-y:auto}
+.li{width:100%;aspect-ratio:1;object-fit:cover;border:1.5px solid var(--bdr);cursor:pointer;transition:border-color .12s}
+.li:hover{border-color:var(--dim)}
+.li.on{border-color:var(--acc)}
+.mm{font-size:0.6rem;color:var(--dim);font-family:'Space Mono',monospace;text-align:center;padding:9px 0}
+
+.tr-row{display:flex;flex-direction:column;gap:4px}
+.tr-lbl{font-size:0.57rem;color:var(--dim);font-family:'Space Mono',monospace;letter-spacing:2px;text-transform:uppercase}
+.tr-input{background:var(--p2);border:1px solid var(--bdr);color:var(--txt);padding:6px 9px;font-family:'Barlow Condensed',sans-serif;font-size:0.85rem;font-weight:700;width:100%;outline:none;transition:border-color .12s}
+.tr-input:focus{border-color:var(--acc)}
+.tr-select{background:var(--p2);border:1px solid var(--bdr);color:var(--txt);padding:6px 9px;font-family:'Barlow Condensed',sans-serif;font-size:0.82rem;font-weight:700;width:100%;outline:none;cursor:pointer}
+.tr-select option{background:var(--p2)}
+.tr-btns{display:flex;flex-wrap:wrap;gap:4px}
+.tr-btn{border:1px solid var(--bdr);background:var(--p2);color:var(--dim);padding:5px 10px;font-size:0.65rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;transition:all .12s}
+.tr-btn:hover{border-color:var(--dim);color:var(--txt)}
+.tr-btn.on{border-color:var(--acc);color:var(--acc);background:rgba(255,68,34,.08)}
+
+#logoWrap{position:relative;width:100%;background:var(--p3);border:1px solid var(--bdr);aspect-ratio:1;overflow:hidden}
+#lc{width:100%;height:100%;display:block;cursor:crosshair}
+.logo-tools{display:flex;flex-wrap:wrap;gap:4px}
+.lt{border:1px solid var(--bdr);background:var(--p2);color:var(--dim);padding:5px 8px;font-size:0.62rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;transition:all .12s}
+.lt:hover{border-color:var(--dim);color:var(--txt)}
+.lt.on{border-color:var(--gld);color:var(--gld);background:rgba(212,160,32,.08)}
+.logo-clr-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.lcsw{width:20px;height:20px;border-radius:50%;cursor:pointer;border:2px solid transparent;flex-shrink:0;transition:transform .1s}
+.lcsw:hover{transform:scale(1.2)}
+.lcsw.on::after{content:'';position:absolute;inset:-3px;border-radius:50%;border:2px solid var(--gld)}
+.lcsw{position:relative}
+.logo-actions{display:flex;gap:4px}
+
+.ctr{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:20px 18px 18px;gap:10px;background:radial-gradient(ellipse at 50% 30%,#181826 0%,var(--bg) 68%);overflow-y:auto}
+.cw{position:relative;width:440px;height:520px;user-select:none;flex-shrink:0}
+#c{width:100%;height:100%;display:block}
+
+.nr{width:440px;display:flex;gap:7px;align-items:stretch}
+.nb{flex:1;background:#161408;border:1px solid #2e2808;padding:9px 11px;display:flex;flex-direction:column;gap:3px}
+.nl{font-size:0.54rem;letter-spacing:2px;text-transform:uppercase;font-family:'Space Mono',monospace}
+.nb textarea{background:transparent;border:none;outline:none;resize:none;font-family:'Space Mono',monospace;font-size:0.65rem;line-height:1.6;width:100%;min-height:44px}
+.nb.req{border-color:#4a3810}
+.nb.req .nl{color:#c09030}
+.nb.req textarea{color:#c0a030}
+.nb.req textarea::placeholder{color:#402e08}
+.nb.req textarea.err{border-bottom:1px solid var(--acc)}
+.req-msg{font-size:0.58rem;color:var(--acc);font-family:'Space Mono',monospace;display:none;margin-top:2px}
+.req-msg.show{display:block}
+.sb{background:var(--p2);border:1px solid #2e2808;color:#806818;padding:8px 9px;font-size:0.58rem;font-family:'Space Mono',monospace;transition:all .12s;text-align:center;line-height:1.55;white-space:nowrap}
+.sb:hover,.sb.on{border-color:var(--gld);color:var(--gld)}
+
+.order-wrap{width:440px;display:flex;gap:8px}
+.order-btn{flex:1;padding:14px;font-size:1rem;letter-spacing:4px;text-transform:uppercase;font-weight:900;background:var(--grn);color:#fff;border:none;position:relative;overflow:hidden;transition:all .14s}
+.order-btn:hover{background:#1aaa58;transform:translateY(-1px);box-shadow:0 6px 24px rgba(34,196,106,.3)}
+.order-btn:active{transform:translateY(0)}
+.order-btn::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.12),transparent);transform:translateX(-100%);transition:transform .4s}
+.order-btn:hover::after{transform:translateX(100%)}
+.cart-order-btn{padding:14px 16px;font-size:1rem;letter-spacing:2px;text-transform:uppercase;font-weight:900;background:transparent;color:var(--gld);border:1px solid rgba(212,160,32,.5);transition:all .14s;white-space:nowrap}
+.cart-order-btn:hover{background:rgba(212,160,32,.1)}
+
+.tp{width:440px;background:var(--p2);border:1px solid var(--bdr)}
+.th{display:flex;align-items:center;justify-content:space-between;padding:7px 12px;cursor:pointer;border:none;background:none;width:100%;text-align:left}
+.th span{font-size:0.58rem;letter-spacing:2px;text-transform:uppercase;color:var(--dim);font-family:'Space Mono',monospace}
+.th .ar{color:var(--gld);transition:transform .17s}
+.th.op .ar{transform:rotate(180deg)}
+.tb{display:none;padding:3px 12px 10px;grid-template-columns:1fr 1fr;gap:4px 10px}
+.tip{display:flex;gap:5px;align-items:flex-start;font-size:0.6rem;color:var(--dim);font-family:'Space Mono',monospace;line-height:1.4}
+.tip .k{flex-shrink:0;background:var(--p1);border:1px solid var(--bdr);padding:1px 4px;font-size:0.55rem;color:var(--gld);white-space:nowrap;font-weight:700}
+.ht{font-family:'Space Mono',monospace;font-size:0.58rem;color:var(--dim);text-align:center;line-height:2}
+.ht strong{color:var(--gld)}
+
+.sn{position:absolute;width:142px;background:#1a1606;border:1px solid #3c3210;border-radius:2px 2px 2px 14px;padding:8px 9px 9px;box-shadow:4px 5px 18px rgba(0,0,0,.6);cursor:grab;user-select:none;z-index:30;display:none;transform:rotate(-1.5deg)}
+.sn:active{cursor:grabbing}
+.sn-pin{position:absolute;top:-8px;left:50%;transform:translateX(-50%);width:13px;height:13px;background:var(--gld);border-radius:50%;border:2px solid var(--bg)}
+.sn-x{position:absolute;top:3px;right:5px;background:none;border:none;color:#484010;font-size:0.65rem;padding:1px 3px;transition:color .1s}
+.sn-x:hover{color:var(--gld)}
+.sn-l{font-size:0.5rem;letter-spacing:2px;text-transform:uppercase;color:#686018;margin-bottom:3px;font-family:'Space Mono',monospace}
+.sn textarea{background:transparent;border:none;outline:none;resize:none;font-family:'Space Mono',monospace;font-size:0.63rem;color:#c8a830;line-height:1.6;width:100%;min-height:58px}
+.sn textarea::placeholder{color:#342e10}
+
+/* EGYEDI TERMÉKEK */
+.prod-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.prod-card{border:1px solid var(--bdr);background:var(--p2);padding:8px 6px 7px;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;transition:all .12s;font-size:0.6rem;color:var(--dim);text-transform:uppercase;letter-spacing:1px;font-weight:700;position:relative}
+.prod-card:hover{border-color:var(--dim);color:var(--txt)}
+.prod-card.on{border-color:var(--gld);color:var(--gld);background:rgba(212,160,32,.07)}
+.prod-card .picon{font-size:1.9rem;line-height:1.1}
+.prod-card .pprice{font-size:0.55rem;color:var(--dim);font-family:'Space Mono',monospace;margin-top:1px}
+.prod-card.on .pprice{color:var(--gld)}
+
+/* RÓLUNK */
+.about-section{display:flex;flex-direction:column;gap:10px}
+.about-logo{font-size:2.8rem;font-weight:900;letter-spacing:6px;text-transform:uppercase;text-align:center;padding:18px 0 10px;border-bottom:1px solid var(--bdr)}
+.about-logo span{color:var(--acc)}
+.about-tag{font-size:0.6rem;color:var(--dim);font-family:'Space Mono',monospace;letter-spacing:2px;text-align:center;margin-top:-6px}
+.about-block{background:var(--p2);border:1px solid var(--bdr);padding:11px 13px;display:flex;flex-direction:column;gap:5px}
+.about-block-title{font-size:0.65rem;letter-spacing:3px;text-transform:uppercase;color:var(--gld);font-family:'Space Mono',monospace}
+.about-block p{font-size:0.75rem;color:var(--dim);font-family:'Space Mono',monospace;line-height:1.7}
+.about-block p strong{color:var(--txt)}
+.about-stat-row{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.about-stat{background:var(--p2);border:1px solid var(--bdr);padding:10px 8px;text-align:center}
+.about-stat .snum{font-size:1.6rem;font-weight:900;color:var(--acc)}
+.about-stat .slbl{font-size:0.55rem;color:var(--dim);font-family:'Space Mono',monospace;letter-spacing:1.5px;text-transform:uppercase;margin-top:2px}
+.about-contact{background:var(--p2);border:1px solid rgba(34,196,106,.25);padding:11px 13px;display:flex;flex-direction:column;gap:6px}
+.about-contact-title{font-size:0.65rem;letter-spacing:3px;text-transform:uppercase;color:var(--grn);font-family:'Space Mono',monospace}
+.contact-row{display:flex;align-items:center;gap:8px;font-size:0.68rem;font-family:'Space Mono',monospace;color:var(--dim)}
+.contact-row span:first-child{color:var(--gld);width:16px;text-align:center}
+.contact-row a{color:var(--txt);text-decoration:none}
+.contact-row a:hover{color:var(--acc)}
+.about-steps{display:flex;flex-direction:column;gap:4px}
+.about-step{display:flex;gap:8px;align-items:flex-start;font-size:0.68rem;font-family:'Space Mono',monospace;color:var(--dim);line-height:1.5}
+.about-step .snum2{font-size:0.9rem;font-weight:900;color:var(--acc);font-family:'Barlow Condensed',sans-serif;width:16px;flex-shrink:0;margin-top:1px}
+
+/* CART MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:500;display:none;align-items:center;justify-content:center}
+.modal-bg.show{display:flex}
+.modal{background:var(--p1);border:1px solid var(--bdr);width:500px;max-width:95vw;padding:28px 28px 24px;max-height:90vh;overflow-y:auto}
+.modal h2{font-size:1.4rem;font-weight:900;letter-spacing:4px;text-transform:uppercase;margin-bottom:6px}
+.modal h2 span{color:var(--grn)}
+.modal p{font-size:0.72rem;color:var(--dim);font-family:'Space Mono',monospace;line-height:1.7;margin-bottom:18px}
+.modal-rows{display:flex;flex-direction:column;gap:10px;margin-bottom:20px}
+.modal-row{display:flex;flex-direction:column;gap:3px}
+.modal-row label{font-size:0.58rem;color:var(--dim);font-family:'Space Mono',monospace;letter-spacing:2px;text-transform:uppercase}
+.modal-row input,.modal-row select,.modal-row textarea{background:var(--p2);border:1px solid var(--bdr);color:var(--txt);padding:8px 10px;font-family:'Barlow Condensed',sans-serif;font-size:0.9rem;width:100%;outline:none;transition:border-color .12s}
+.modal-row input:focus,.modal-row select:focus,.modal-row textarea:focus{border-color:var(--grn)}
+.modal-row select option{background:var(--p2)}
+.modal-btns{display:flex;gap:8px;justify-content:flex-end}
+.modal-sum{background:var(--p2);border:1px solid var(--bdr);padding:12px 14px;margin-bottom:18px;font-size:0.78rem;line-height:1.9;color:var(--dim);font-family:'Space Mono',monospace}
+.modal-sum strong{color:var(--txt)}
+
+/* CART SIDE MODAL */
+.cart-modal{position:fixed;right:0;top:0;bottom:0;width:380px;max-width:95vw;background:var(--p1);border-left:1px solid var(--bdr);z-index:600;transform:translateX(100%);transition:transform .25s ease;display:flex;flex-direction:column}
+.cart-modal.open{transform:translateX(0)}
+.cart-header{padding:18px 18px 14px;border-bottom:1px solid var(--bdr);display:flex;align-items:center;justify-content:space-between}
+.cart-header h2{font-size:1.2rem;font-weight:900;letter-spacing:4px;text-transform:uppercase}
+.cart-header h2 span{color:var(--grn)}
+.cart-close{background:none;border:1px solid var(--bdr);color:var(--dim);padding:5px 9px;font-size:0.7rem;font-weight:700;letter-spacing:1px;transition:all .12s}
+.cart-close:hover{border-color:var(--acc);color:var(--acc)}
+.cart-items{flex:1;overflow-y:auto;padding:12px}
+.cart-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;gap:10px;color:var(--dim);font-family:'Space Mono',monospace;font-size:0.7rem;text-align:center}
+.cart-empty .ei{font-size:3rem}
+.cart-item{background:var(--p2);border:1px solid var(--bdr);padding:11px 12px;display:flex;gap:10px;align-items:flex-start;margin-bottom:8px}
+.cart-item-thumb{font-size:2rem;width:48px;height:48px;display:flex;align-items:center;justify-content:center;background:var(--p3);border:1px solid var(--bdr);flex-shrink:0}
+.cart-item-info{flex:1;min-width:0}
+.cart-item-name{font-size:0.82rem;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.cart-item-detail{font-size:0.6rem;color:var(--dim);font-family:'Space Mono',monospace;line-height:1.6;margin-top:3px}
+.cart-item-price{font-size:0.85rem;font-weight:700;color:var(--gld);white-space:nowrap}
+.cart-item-del{background:none;border:none;color:var(--dim);font-size:0.75rem;padding:2px 5px;transition:color .1s;margin-left:4px}
+.cart-item-del:hover{color:var(--acc)}
+.cart-footer{padding:14px 18px;border-top:1px solid var(--bdr);display:flex;flex-direction:column;gap:10px}
+.cart-total-row{display:flex;justify-content:space-between;align-items:center}
+.cart-total-lbl{font-size:0.65rem;letter-spacing:2px;text-transform:uppercase;color:var(--dim);font-family:'Space Mono',monospace}
+.cart-total-val{font-size:1.4rem;font-weight:900;color:var(--grn)}
+.cart-checkout-btn{width:100%;padding:13px;font-size:0.9rem;letter-spacing:4px;text-transform:uppercase;font-weight:900;background:var(--grn);color:#fff;border:none;transition:all .14s}
+.cart-checkout-btn:hover{background:#1aaa58}
+
+/* RIGHT CONTROLS */
+.cr{display:flex;flex-direction:column;gap:5px}
+.cl{display:flex;align-items:center;justify-content:space-between;font-size:0.58rem;letter-spacing:2px;text-transform:uppercase;color:var(--dim);font-family:'Space Mono',monospace}
+.vp{background:var(--p2);border:1px solid var(--bdr);padding:1px 5px;font-family:'Space Mono',monospace;font-size:0.58rem;color:var(--txt);min-width:38px;text-align:center}
+input[type=range]{width:100%;accent-color:var(--acc);cursor:pointer;height:3px}
+.ll{display:flex;flex-direction:column;gap:3px;max-height:150px;overflow-y:auto}
+.li2{display:flex;align-items:center;gap:5px;padding:5px 7px;background:var(--p2);border:1px solid transparent;cursor:pointer;transition:all .12s}
+.li2:hover{border-color:var(--bdr)}
+.li2.on{border-color:var(--acc);background:rgba(255,68,34,.06)}
+.lth{width:22px;height:22px;object-fit:cover;border:1px solid var(--bdr)}
+.ln{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:0.68rem;letter-spacing:.5px;text-transform:uppercase}
+.ld{background:none;border:none;color:var(--dim);font-size:0.75rem;padding:1px 3px;transition:color .1s}
+.ld:hover{color:var(--acc)}
+.nm{font-size:0.62rem;color:var(--dim);font-family:'Space Mono',monospace;line-height:1.65}
+.ag{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.cgp{display:none;align-items:center;gap:7px;margin-top:4px}
+.cgt{width:40px;height:40px;object-fit:cover;border:1px solid var(--bdr)}
+
+::-webkit-scrollbar{width:3px}
+::-webkit-scrollbar-thumb{background:var(--dim2)}
+@keyframes fu{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.cw{animation:fu .45s ease both}
+.pnl.L{animation:fu .35s .05s ease both}
+.pnl.R{animation:fu .35s .12s ease both}
+</style>
+</head>
+<body>
+
+<!-- MEGRENDELÉS MODAL -->
+<div class="modal-bg" id="orderModal">
+  <div class="modal">
+    <h2>Megrendelés <span>✓</span></h2>
+    <p>Töltsd ki az adataidat és elküldjük az ajánlatot emailben!</p>
+    <div class="modal-sum" id="orderSum"></div>
+    <div class="modal-rows">
+      <div class="modal-row"><label>Teljes név *</label><input type="text" id="oNev" placeholder="pl. Kiss János"></div>
+      <div class="modal-row"><label>Email cím *</label><input type="email" id="oEmail" placeholder="pl. kiss.janos@email.com"></div>
+      <div class="modal-row"><label>Telefonszám</label><input type="tel" id="oTel" placeholder="+36 30 123 4567"></div>
+      <div class="modal-row"><label>Méret (ruháknál)</label>
+        <select id="oMeret"><option>—</option><option>XS</option><option>S</option><option selected>M</option><option>L</option><option>XL</option><option>XXL</option><option>3XL</option></select>
+      </div>
+      <div class="modal-row"><label>Darabszám</label><input type="number" id="oDarab" min="1" value="1" placeholder="1"></div>
+      <div class="modal-row"><label>Megjegyzés a megrendeléshez</label><textarea id="oMegj" rows="2" placeholder="Extra kérések..."></textarea></div>
+    </div>
+    <div class="modal-btns">
+      <button class="btn sm" onclick="closeOrder()">Mégse</button>
+      <button class="btn grn sm" onclick="submitOrder()">✓ Megrendelés elküldése</button>
+    </div>
+  </div>
+</div>
+
+<!-- KOSÁR OLDALPANEL -->
+<div class="cart-modal" id="cartModal">
+  <div class="cart-header">
+    <h2>Kosár <span>🛒</span></h2>
+    <button class="cart-close" onclick="closeCart()">✕ Bezár</button>
+  </div>
+  <div class="cart-items" id="cartItems">
+    <div class="cart-empty">
+      <div class="ei">🛒</div>
+      <div>A kosár üres.<br>Tervezz valamit és add hozzá!</div>
+    </div>
+  </div>
+  <div class="cart-footer">
+    <div class="cart-total-row">
+      <div class="cart-total-lbl">Összesen (becsült)</div>
+      <div class="cart-total-val" id="cartTotal">0 Ft</div>
+    </div>
+    <button class="cart-checkout-btn" onclick="checkoutCart()">✓ &nbsp; MEGRENDELÉS LEADÁSA</button>
+  </div>
+</div>
+
+<div id="hdr">
+  <div>
+    <h1>Merch <span>Factory</span></h1>
+    <p>Magyar egyedi termék tervező — eleje &amp; hátulja</p>
+  </div>
+  <div id="hdr-btns">
+    <button class="btn sm" onclick="clearAll()">✕ Törlés</button>
+    <button class="btn red sm" onclick="exportImg()">↓ PNG export</button>
+    <button class="cart-btn" onclick="openCart()">
+      🛒 Kosár
+      <span class="cart-badge" id="cartBadge">0</span>
+    </button>
+  </div>
+</div>
+
+<div id="app">
+
+<!-- BAL PANEL -->
+<div class="pnl L">
+  <div class="tabs">
+    <button class="tab on" data-tab="ruha" onclick="switchTab(this)">👕 Ruha</button>
+    <button class="tab" data-tab="egyedi" onclick="switchTab(this)">🎁 Egyedi</button>
+    <button class="tab" data-tab="testreszab" onclick="switchTab(this)">✏️ Stílus</button>
+    <button class="tab" data-tab="logo" onclick="switchTab(this)">🎨 Logó</button>
+    <button class="tab" data-tab="rolunk" onclick="switchTab(this)">ℹ️ Rólunk</button>
+  </div>
+
+  <!-- RUHA TAB -->
+  <div class="tabpanel on" id="tab-ruha">
+    <div class="sec">
+      <div class="sh">Ruha típusa</div>
+      <div class="gg" id="gg">
+        <button class="gb on" data-g="pulover" onclick="pickG(this)">
+          <svg viewBox="0 0 60 60" fill="none"><path d="M20 8 Q30 2 40 8 Q36 18 30 20 Q24 18 20 8Z" fill="currentColor" opacity=".25" stroke="currentColor" stroke-width="1.3"/><path d="M8 14 L18 9 L20 8 L24 18 L30 20 L36 18 L40 8 L42 9 L52 14 L49 28 L41 25 L41 56 L19 56 L19 25 L11 28Z" fill="currentColor" opacity=".15" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M27 20 L26 30 M33 20 L34 30" stroke="currentColor" stroke-width="1" opacity=".7"/><path d="M21 39 Q30 37 39 39 L39 50 Q30 52 21 50Z" fill="currentColor" opacity=".2" stroke="currentColor" stroke-width="1"/></svg>
+          Pulóver
+        </button>
+        <button class="gb" data-g="polo" onclick="pickG(this)">
+          <svg viewBox="0 0 60 60" fill="none"><path d="M9 11 L20 6 L24 14 L30 11 L36 14 L40 6 L51 11 L48 25 L40 22 L40 55 L20 55 L20 22 L12 25Z" fill="currentColor" opacity=".15" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M24 14 L30 20 L36 14" stroke="currentColor" stroke-width="1.5" fill="none"/><circle cx="30" cy="26" r="1.5" fill="currentColor" opacity=".7"/><circle cx="30" cy="31" r="1.5" fill="currentColor" opacity=".7"/></svg>
+          Póló
+        </button>
+        <button class="gb" data-g="hosszupolo" onclick="pickG(this)">
+          <svg viewBox="0 0 60 60" fill="none"><path d="M6 13 L18 7 L22 16 L30 13 L38 16 L42 7 L54 13 L50 29 L41 25 L41 55 L19 55 L19 25 L10 29Z" fill="currentColor" opacity=".15" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+          Hosszú ujjú
+        </button>
+        <button class="gb" data-g="nadrag" onclick="pickG(this)">
+          <svg viewBox="0 0 60 60" fill="none"><path d="M7 15 L53 15 L45 55 L34 55 L30 38 L26 55 L15 55Z" fill="currentColor" opacity=".15" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><line x1="7" y1="22" x2="53" y2="22" stroke="currentColor" stroke-width="1.2" opacity=".6"/><path d="M26 15 L25 9 M34 15 L35 9" stroke="currentColor" stroke-width="1.2" opacity=".7"/></svg>
+          Short
+        </button>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="sh">Nézet</div>
+      <div class="vt">
+        <button class="vb on" id="vFront" onclick="setView('eleje')">Eleje</button>
+        <button class="vb" id="vBack" onclick="setView('hátulya')">Hátulja</button>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="sh">Szín</div>
+      <div class="sws" id="sws">
+        <div class="sw on" style="background:#fff;border-color:#bbb" data-c="#ffffff" onclick="pickC(this)"></div>
+        <div class="sw" style="background:#111;border-color:#444" data-c="#111111" onclick="pickC(this)"></div>
+        <div class="sw" style="background:#1e3a6e" data-c="#1e3a6e" onclick="pickC(this)"></div>
+        <div class="sw" style="background:#8b1a1a" data-c="#8b1a1a" onclick="pickC(this)"></div>
+        <div class="sw" style="background:#1a5030" data-c="#1a5030" onclick="pickC(this)"></div>
+        <div class="sw" style="background:#4a1060" data-c="#4a1060" onclick="pickC(this)"></div>
+        <div class="sw" style="background:#c07018" data-c="#c07018" onclick="pickC(this)"></div>
+        <div class="sw" style="background:#b0b0b0" data-c="#b0b0b0" onclick="pickC(this)"></div>
+        <div class="sw" style="background:#c84858" data-c="#c84858" onclick="pickC(this)"></div>
+        <div class="sw" style="background:#3a6a70" data-c="#3a6a70" onclick="pickC(this)"></div>
+        <div class="sw" style="background:#454545" data-c="#454545" onclick="pickC(this)"></div>
+        <div class="sw" style="background:#c09850" data-c="#c09850" onclick="pickC(this)"></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:7px;margin-top:4px">
+        <span style="font-size:0.55rem;color:var(--dim);font-family:'Space Mono',monospace">EGYÉNI</span>
+        <input type="color" id="cc" value="#ffffff" onchange="setCC(this.value)">
+      </div>
+    </div>
+    <div class="sec">
+      <div class="sh">Mintakép feltöltés</div>
+      <label class="uz" id="uz">
+        <input type="file" accept="image/*" multiple id="fi" onchange="handleFiles(this.files)">
+        <div class="ui">🎨</div>
+        <div class="ut">Húzd ide a logód vagy mintád<br><strong>vagy kattints a böngészéshez</strong></div>
+      </label>
+    </div>
+    <div class="sec">
+      <div class="sh">Könyvtár</div>
+      <div class="libg" id="lib"><div class="mm">Még nincs kép</div></div>
+    </div>
+  </div>
+
+  <!-- EGYEDI TERMÉKEK TAB -->
+  <div class="tabpanel" id="tab-egyedi">
+    <div class="sec">
+      <div class="sh">Termék választó</div>
+      <div class="prod-grid" id="prodGrid">
+        <div class="prod-card on" data-prod="bogre" data-price="3500" onclick="pickProd(this)">
+          <div class="picon">☕</div>
+          <div>Bögre</div>
+          <div class="pprice">~3 500 Ft</div>
+        </div>
+        <div class="prod-card" data-prod="sapka" data-price="4500" onclick="pickProd(this)">
+          <div class="picon">🧢</div>
+          <div>Snapback sapka</div>
+          <div class="pprice">~4 500 Ft</div>
+        </div>
+        <div class="prod-card" data-prod="totak" data-price="2500" onclick="pickProd(this)">
+          <div class="picon">👜</div>
+          <div>Totebag</div>
+          <div class="pprice">~2 500 Ft</div>
+        </div>
+        <div class="prod-card" data-prod="telefon" data-price="3800" onclick="pickProd(this)">
+          <div class="picon">📱</div>
+          <div>Telefontok</div>
+          <div class="pprice">~3 800 Ft</div>
+        </div>
+        <div class="prod-card" data-prod="parnat" data-price="5500" onclick="pickProd(this)">
+          <div class="picon">🛋️</div>
+          <div>Párna</div>
+          <div class="pprice">~5 500 Ft</div>
+        </div>
+        <div class="prod-card" data-prod="poster" data-price="2800" onclick="pickProd(this)">
+          <div class="picon">🖼️</div>
+          <div>Poszter / Print</div>
+          <div class="pprice">~2 800 Ft</div>
+        </div>
+        <div class="prod-card" data-prod="sticker" data-price="800" onclick="pickProd(this)">
+          <div class="picon">⭐</div>
+          <div>Matrica szett</div>
+          <div class="pprice">~800 Ft</div>
+        </div>
+        <div class="prod-card" data-prod="zaszlo" data-price="6500" onclick="pickProd(this)">
+          <div class="picon">🚩</div>
+          <div>Zászló / Banner</div>
+          <div class="pprice">~6 500 Ft</div>
+        </div>
+        <div class="prod-card" data-prod="notebook" data-price="1800" onclick="pickProd(this)">
+          <div class="picon">📒</div>
+          <div>Notebook</div>
+          <div class="pprice">~1 800 Ft</div>
+        </div>
+        <div class="prod-card" data-prod="kituzok" data-price="600" onclick="pickProd(this)">
+          <div class="picon">📌</div>
+          <div>Kitűzők</div>
+          <div class="pprice">~600 Ft/db</div>
+        </div>
+        <div class="prod-card" data-prod="kulcstarto" data-price="900" onclick="pickProd(this)">
+          <div class="picon">🔑</div>
+          <div>Kulcstartó</div>
+          <div class="pprice">~900 Ft</div>
+        </div>
+        <div class="prod-card" data-prod="egerepad" data-price="2200" onclick="pickProd(this)">
+          <div class="picon">🖱️</div>
+          <div>Egérpad</div>
+          <div class="pprice">~2 200 Ft</div>
+        </div>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="sh">Mintakép feltöltés</div>
+      <label class="uz" id="uz2">
+        <input type="file" accept="image/*" multiple id="fi2" onchange="handleFiles(this.files)">
+        <div class="ui">🎨</div>
+        <div class="ut">Húzd ide a logód vagy mintád<br><strong>vagy kattints a böngészéshez</strong></div>
+      </label>
+    </div>
+  </div>
+
+  <!-- STÍLUS TAB -->
+  <div class="tabpanel" id="tab-testreszab">
+    <div class="sec">
+      <div class="sh">Felirat a terméken</div>
+      <div class="tr-row">
+        <div class="tr-lbl">Szöveg</div>
+        <input type="text" class="tr-input" id="trText" placeholder="pl. MERCH FACTORY 2025" oninput="applyCustom()">
+      </div>
+      <div class="tr-row">
+        <div class="tr-lbl">Betűtípus</div>
+        <select class="tr-select" id="trFont" onchange="applyCustom()">
+          <option value="900 32px 'Barlow Condensed',sans-serif">Barlow (tömör)</option>
+          <option value="bold 26px 'Space Mono',monospace">Space Mono</option>
+          <option value="bold 28px Arial,sans-serif">Arial Bold</option>
+          <option value="900 34px Georgia,serif">Georgia</option>
+          <option value="bold 24px 'Courier New',monospace">Courier New</option>
+        </select>
+      </div>
+      <div class="tr-row">
+        <div class="tr-lbl">Felirat színe</div>
+        <div style="display:flex;align-items:center;gap:8px">
+          <input type="color" id="trColor" value="#ffffff" onchange="applyCustom()">
+          <span style="font-size:0.62rem;color:var(--dim);font-family:'Space Mono',monospace" id="trColorHex">#ffffff</span>
+        </div>
+      </div>
+      <div class="tr-row">
+        <div class="tr-lbl">Elhelyezés</div>
+        <div class="tr-btns">
+          <button class="tr-btn on" data-pos="mell" onclick="pickPos(this)">Mellkas</button>
+          <button class="tr-btn" data-pos="has" onclick="pickPos(this)">Has</button>
+          <button class="tr-btn" data-pos="hát" onclick="pickPos(this)">Hát</button>
+          <button class="tr-btn" data-pos="gallér" onclick="pickPos(this)">Gallér alatt</button>
+        </div>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="sh">Szabás stílus (ruhákhoz)</div>
+      <div class="tr-row">
+        <div class="tr-lbl">Fazon</div>
+        <div class="tr-btns">
+          <button class="tr-btn on" data-fit="normal" onclick="pickFit(this)">Normal</button>
+          <button class="tr-btn" data-fit="slim" onclick="pickFit(this)">Slim fit</button>
+          <button class="tr-btn" data-fit="oversize" onclick="pickFit(this)">Oversize</button>
+        </div>
+      </div>
+      <div class="tr-row">
+        <div class="tr-lbl">Gallér típus (póló)</div>
+        <div class="tr-btns">
+          <button class="tr-btn on" data-neck="kerek" onclick="pickNeck(this)">Kerek</button>
+          <button class="tr-btn" data-neck="v" onclick="pickNeck(this)">V-nyak</button>
+          <button class="tr-btn" data-neck="polo" onclick="pickNeck(this)">Polo</button>
+        </div>
+      </div>
+      <div class="tr-row">
+        <div class="tr-lbl">Ujjhossz</div>
+        <div class="tr-btns">
+          <button class="tr-btn on" data-ujj="normal" onclick="pickUjj(this)">Normal</button>
+          <button class="tr-btn" data-ujj="rovid" onclick="pickUjj(this)">Rövidített</button>
+          <button class="tr-btn" data-ujj="hosszu" onclick="pickUjj(this)">Hosszított</button>
+        </div>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="sh">Mintázat</div>
+      <div class="tr-btns">
+        <button class="tr-btn on" data-pat="none" onclick="pickPat(this)">Egyszínű</button>
+        <button class="tr-btn" data-pat="stripes" onclick="pickPat(this)">Csíkos</button>
+        <button class="tr-btn" data-pat="grid" onclick="pickPat(this)">Kockás</button>
+        <button class="tr-btn" data-pat="dots" onclick="pickPat(this)">Pöttyös</button>
+      </div>
+      <div class="tr-row" id="stripe2row" style="display:none">
+        <div class="tr-lbl">2. szín (mintázathoz)</div>
+        <input type="color" id="trCol2" value="#000000" onchange="applyCustom()">
+      </div>
+    </div>
+  </div>
+
+  <!-- LOGO TAB -->
+  <div class="tabpanel" id="tab-logo">
+    <div class="sec">
+      <div class="sh">Logó tervező</div>
+      <div id="logoWrap"><canvas id="lc" width="220" height="220"></canvas></div>
+      <div class="logo-tools">
+        <button class="lt on" data-ltool="rajz" onclick="setLTool(this)">✏️ Rajz</button>
+        <button class="lt" data-ltool="kor" onclick="setLTool(this)">⭕ Kör</button>
+        <button class="lt" data-ltool="negyzet" onclick="setLTool(this)">⬜ Négyzet</button>
+        <button class="lt" data-ltool="szoveg" onclick="setLTool(this)">T Szöveg</button>
+        <button class="lt" data-ltool="rad" onclick="setLTool(this)">🗑 Radír</button>
+      </div>
+      <div class="tr-row">
+        <div class="tr-lbl">Logó szöveg</div>
+        <input type="text" class="tr-input" id="logoText" placeholder="pl. BRAND" style="font-size:0.8rem">
+      </div>
+      <div class="logo-clr-row">
+        <div class="tr-lbl" style="flex-shrink:0">Szín:</div>
+        <div class="lcsw on" style="background:#ffffff;border-color:#aaa" data-c="#ffffff" onclick="pickLC(this)"></div>
+        <div class="lcsw" style="background:#ff4422" data-c="#ff4422" onclick="pickLC(this)"></div>
+        <div class="lcsw" style="background:#d4a020" data-c="#d4a020" onclick="pickLC(this)"></div>
+        <div class="lcsw" style="background:#22c46a" data-c="#22c46a" onclick="pickLC(this)"></div>
+        <div class="lcsw" style="background:#111" data-c="#111111" onclick="pickLC(this)"></div>
+        <input type="color" id="lcCol" value="#ffffff" onchange="setLCColor(this.value)" style="width:24px;height:24px;border-radius:50%">
+      </div>
+      <div class="tr-row">
+        <div class="tr-lbl">Ecsetméret</div>
+        <input type="range" min="2" max="30" value="6" id="lBrush" style="accent-color:var(--gld)">
+      </div>
+      <div class="logo-actions">
+        <button class="btn sm" onclick="clearLogo()">✕ Törlés</button>
+        <button class="btn sm gld" onclick="exportLogoToCanvas()">↓ Termékre helyezés</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RÓLUNK TAB -->
+  <div class="tabpanel" id="tab-rolunk">
+    <div class="about-section">
+      <div class="about-logo">Merch <span>Factory</span></div>
+      <div class="about-tag">Magyar egyedi termék tervező stúdió</div>
+
+      <div class="about-stat-row">
+        <div class="about-stat"><div class="snum">500+</div><div class="slbl">Elégedett ügyfél</div></div>
+        <div class="about-stat"><div class="snum">12+</div><div class="slbl">Termék kategória</div></div>
+        <div class="about-stat"><div class="snum">3 nap</div><div class="slbl">Átlag átfutás</div></div>
+        <div class="about-stat"><div class="snum">100%</div><div class="slbl">Magyar gyártás</div></div>
+      </div>
+
+      <div class="about-block">
+        <div class="about-block-title">// Kik vagyunk?</div>
+        <p>A <strong>Merch Factory</strong> egy budapesti egyedi termék tervező és gyártó stúdió. Célunk, hogy bárki — legyen szó zenekarról, csapatról, vállalkozásról vagy magánemberről — <strong>profi minőségű egyedi merch</strong>-et tudjon tervezni és rendelni, percek alatt.</p>
+      </div>
+
+      <div class="about-block">
+        <div class="about-block-title">// Hogyan működik?</div>
+        <div class="about-steps">
+          <div class="about-step"><div class="snum2">1</div><div>Válassz terméket a bal panelből — ruha, bögre, sapka, sticker és még sok más.</div></div>
+          <div class="about-step"><div class="snum2">2</div><div>Töltsd fel a logódat vagy tervezd meg a beépített logótervezővel.</div></div>
+          <div class="about-step"><div class="snum2">3</div><div>Adj hozzá a kosárhoz, töltsd ki az adataidat, és mi felvesszük veled a kapcsolatot!</div></div>
+        </div>
+      </div>
+
+      <div class="about-block">
+        <div class="about-block-title">// Miért minket válassz?</div>
+        <p>✔ <strong>Nincs minimum rendelési mennyiség</strong> — 1 darabtól is rendelhetsz<br>
+        ✔ <strong>Gyors átfutás</strong> — általában 3–7 munkanap<br>
+        ✔ <strong>Prémium anyagok</strong> — tartós nyomtatás, mosásálló<br>
+        ✔ <strong>Személyes ügyintézés</strong> — nem bot, hanem ember fogad</p>
+      </div>
+
+      <div class="about-contact">
+        <div class="about-contact-title">// Kapcsolat</div>
+        <div class="contact-row"><span>📧</span><a href="mailto:hello@merchfactory.hu">hello@merchfactory.hu</a></div>
+        <div class="contact-row"><span>📞</span><span>+36 30 123 4567</span></div>
+        <div class="contact-row"><span>📍</span><span>1061 Budapest, Andrássy út 1.</span></div>
+        <div class="contact-row"><span>🕐</span><span>H–P: 9:00 – 18:00</span></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- KÖZÉP -->
+<div class="ctr">
+  <div class="cw" id="cw">
+    <canvas id="c" width="440" height="520"></canvas>
+    <div class="sn" id="sn" style="top:12px;left:10px">
+      <div class="sn-pin"></div>
+      <button class="sn-x" onclick="hideSticky()">✕</button>
+      <div class="sn-l">📌 Megjegyzés</div>
+      <textarea id="snTxt" placeholder="pl. mellkas, 10cm..." rows="4"></textarea>
+    </div>
+  </div>
+
+  <div class="nr">
+    <div class="nb req">
+      <div class="nl">📝 Tervezési megjegyzés <span style="color:var(--acc)">*kötelező</span></div>
+      <textarea id="note" placeholder="Pl.: mellkasra nyomtatva, 12cm széles, fehér alap..." rows="3"></textarea>
+      <div class="req-msg" id="noteErr">⚠ Kérlek töltsd ki a tervezési megjegyzést!</div>
+    </div>
+    <button class="sb" id="sbtn" onclick="toggleSticky()">📌<br>Cetli</button>
+  </div>
+
+  <div class="order-wrap">
+    <button class="order-btn" onclick="openOrder()">🛒 &nbsp; MEGRENDELÉS</button>
+    <button class="cart-order-btn" onclick="addToCart()">+ &nbsp; KOSÁRBA</button>
+  </div>
+
+  <div class="tp">
+    <button class="th" id="tpHd" onclick="toggleTips()">
+      <span>💡 Tippek</span><span class="ar">▾</span>
+    </button>
+    <div class="tb" id="tpBd" style="display:none">
+      <div class="tip"><span class="k">KLIK</span>Képet a vászonra helyez</div>
+      <div class="tip"><span class="k">HÚZÁS</span>Kép mozgatása</div>
+      <div class="tip"><span class="k">SAROK</span>Átméretezés</div>
+      <div class="tip"><span class="k">●</span>Forgatás</div>
+      <div class="tip"><span class="k">STÍLUS</span>Felirat és szabás</div>
+      <div class="tip"><span class="k">LOGÓ</span>Saját logó rajzolása</div>
+      <div class="tip"><span class="k">KOSÁR</span>Több terv egyszerre</div>
+      <div class="tip"><span class="k">EXPORT</span>PNG letöltés</div>
+    </div>
+  </div>
+
+  <div class="ht">
+    <strong>Kattints</strong> a könyvtárképre &nbsp;·&nbsp;
+    <strong>Húzd</strong> a mozgatáshoz &nbsp;·&nbsp;
+    <strong>Fogantyúk</strong> = átméretezés &amp; forgatás
+  </div>
+</div>
+
+<!-- JOBB PANEL -->
+<div class="pnl R">
+  <div class="sec">
+    <div class="sh">Kiválasztott réteg</div>
+    <div id="nsel" class="nm">Nincs kiválasztva.<br>Kattints a vászonra vagy egy rétegre.</div>
+    <div id="ctrls" style="display:none;flex-direction:column;gap:11px">
+      <div class="cr"><div class="cl">Méret <span class="vp" id="szV">100%</span></div><input type="range" min="5" max="300" value="100" id="szR" oninput="doSize(this.value)"></div>
+      <div class="cr"><div class="cl">Forgatás <span class="vp" id="rtV">0°</span></div><input type="range" min="-180" max="180" value="0" id="rtR" oninput="doRot(this.value)"></div>
+      <div class="cr"><div class="cl">Átlátszóság <span class="vp" id="opV">100%</span></div><input type="range" min="5" max="100" value="100" id="opR" oninput="doOpac(this.value)"></div>
+      <div class="ag">
+        <button class="btn sm" onclick="doFH()">↔ Tükör H</button>
+        <button class="btn sm" onclick="doFV()">↕ Tükör V</button>
+        <button class="btn sm" onclick="doCenter()">⊕ Középre</button>
+        <button class="btn sm del" onclick="doDel()">✕ Törlés</button>
+      </div>
+    </div>
+  </div>
+  <div class="sec">
+    <div class="sh">Rétegek</div>
+    <div class="ll" id="ll"><div class="mm">Még nincs réteg</div></div>
+  </div>
+  <div class="sec">
+    <div class="sh">Sorrend</div>
+    <div style="display:flex;flex-direction:column;gap:4px">
+      <button class="btn sm" style="width:100%" onclick="doUp()">↑ Előre hozás</button>
+      <button class="btn sm" style="width:100%" onclick="doDown()">↓ Hátra küldés</button>
+    </div>
+  </div>
+  <div class="sec">
+    <div class="sh">Összesítő</div>
+    <div id="customSum" style="font-size:0.62rem;color:var(--dim);font-family:'Space Mono',monospace;line-height:1.8">
+      Termék: <span id="sumRuha" style="color:var(--txt)">Pulóver</span><br>
+      Fazon: <span id="sumFazon" style="color:var(--txt)">Normal</span><br>
+      Gallér: <span id="sumGaller" style="color:var(--txt)">Kerek</span><br>
+      Ujjhossz: <span id="sumUjj" style="color:var(--txt)">Normal</span><br>
+      Mintázat: <span id="sumPat" style="color:var(--txt)">Egyszínű</span><br>
+      Felirat: <span id="sumText" style="color:var(--txt)">—</span>
+    </div>
+  </div>
+  <div class="sec">
+    <div class="sh">Kosár</div>
+    <div style="font-size:0.62rem;color:var(--dim);font-family:'Space Mono',monospace;line-height:1.8">
+      Tételek: <span id="sumCartCount" style="color:var(--txt)">0 db</span><br>
+      Becsült ár: <span id="sumCartPrice" style="color:var(--gld)">0 Ft</span>
+    </div>
+    <button class="btn sm gld" style="width:100%;margin-top:4px" onclick="openCart()">🛒 Kosár megtekintése</button>
+  </div>
+</div>
+</div>
+
+<script>
+const cv=document.getElementById('c'),X=cv.getContext('2d'),W=cv.width,H=cv.height;
+let gCol='#ffffff',gType='pulover',nezet='eleje';
+let allLayers={},selId=null,imgs=[],drag=null,baseSz={};
+const HS=9;
+
+let customState={text:'',font:"900 32px 'Barlow Condensed',sans-serif",color:'#ffffff',pos:'mell',fit:'normal',neck:'kerek',ujj:'normal',pat:'none',col2:'#000000'};
+
+// KOSÁR ÁLLAPOT
+let cart=[];
+let cartIdC=1;
+let currentProd={type:'pulover',emoji:'👕',name:'Pulóver',price:5500};
+
+const prodMap={
+  pulover:{emoji:'👕',name:'Pulóver',price:5500},
+  polo:{emoji:'👕',name:'Póló',price:4200},
+  hosszupolo:{emoji:'👕',name:'Hosszú ujjú',price:4800},
+  nadrag:{emoji:'🩳',name:'Short',price:5000},
+  bogre:{emoji:'☕',name:'Bögre',price:3500},
+  sapka:{emoji:'🧢',name:'Snapback sapka',price:4500},
+  totak:{emoji:'👜',name:'Totebag',price:2500},
+  telefon:{emoji:'📱',name:'Telefontok',price:3800},
+  parnat:{emoji:'🛋️',name:'Párna',price:5500},
+  poster:{emoji:'🖼️',name:'Poszter / Print',price:2800},
+  sticker:{emoji:'⭐',name:'Matrica szett',price:800},
+  zaszlo:{emoji:'🚩',name:'Zászló / Banner',price:6500},
+  notebook:{emoji:'📒',name:'Notebook',price:1800},
+  kituzok:{emoji:'📌',name:'Kitűzők',price:600},
+  kulcstarto:{emoji:'🔑',name:'Kulcstartó',price:900},
+  egerepad:{emoji:'🖱️',name:'Egérpad',price:2200}
+};
+
+function getLayers(){const k=gType+'-'+nezet;if(!allLayers[k])allLayers[k]=[];return allLayers[k]}
+
+function sh(hex,a){hex=hex.replace('#','');if(hex.length===3)hex=hex.split('').map(x=>x+x).join('');return`rgb(${Math.min(255,Math.max(0,parseInt(hex.slice(0,2),16)+a))},${Math.min(255,Math.max(0,parseInt(hex.slice(2,4),16)+a))},${Math.min(255,Math.max(0,parseInt(hex.slice(4,6),16)+a))})`}
+function ra(hex,al){hex=hex.replace('#','');if(hex.length===3)hex=hex.split('').map(x=>x+x).join('');return`rgba(${parseInt(hex.slice(0,2),16)},${parseInt(hex.slice(2,4),16)},${parseInt(hex.slice(4,6),16)},${al})`}
+function dark(hex){hex=hex.replace('#','');if(hex.length===3)hex=hex.split('').map(x=>x+x).join('');return(0.299*parseInt(hex.slice(0,2),16)+0.587*parseInt(hex.slice(2,4),16)+0.114*parseInt(hex.slice(4,6),16))<128}
+
+function fitOffset(){return customState.fit==='slim'?14:customState.fit==='oversize'?-18:0}
+
+function drawPulover(col,side){
+  const fo=fitOffset();
+  const dk=dark(col)?sh(col,50):sh(col,-60),md=sh(col,-28),hi=dark(col)?sh(col,35):sh(col,22);
+  const fold=dark(col)?ra('#fff',0.09):ra('#000',0.09);
+  X.save();X.globalAlpha=.12;X.beginPath();X.ellipse(220,510,112-fo,14,0,0,Math.PI*2);X.fillStyle='#000';X.fill();X.restore();
+  for(const[ax,bx,lx,dir]of[[94+fo,14+fo*2,48+fo,-1],[346-fo,426-fo*2,392-fo,1]]){
+    X.beginPath();X.moveTo(ax,42);X.lineTo(bx,58);X.lineTo(bx+dir*10,455);X.lineTo(lx,462);X.lineTo(ax+dir*(-5),138);X.closePath();
+    const sg=X.createLinearGradient(ax,42,bx,462);sg.addColorStop(0,hi);sg.addColorStop(.45,col);sg.addColorStop(1,md);
+    X.fillStyle=sg;X.fill();X.strokeStyle=dk;X.lineWidth=1.8;X.stroke();
+  }
+  X.beginPath();
+  X.moveTo(94+fo,42);X.lineTo(89+fo,138);X.lineTo(106+fo,500);
+  X.bezierCurveTo(145,513,192,518,220,518);X.bezierCurveTo(248,518,295,513,334-fo,500);
+  X.lineTo(351-fo,138);X.lineTo(346-fo,42);
+  if(side==='eleje'){X.bezierCurveTo(328-fo,22,278,13,220,13);X.bezierCurveTo(162,13,112+fo,22,94+fo,42);}
+  else{X.bezierCurveTo(326-fo,24,278,15,220,15);X.bezierCurveTo(162,15,114+fo,24,94+fo,42);}
+  X.closePath();
+  const bg=X.createLinearGradient(89+fo,13,351-fo,518);bg.addColorStop(0,hi);bg.addColorStop(.28,col);bg.addColorStop(.72,md);bg.addColorStop(1,sh(col,-45));
+  X.fillStyle=bg;X.fill();X.strokeStyle=dk;X.lineWidth=2;X.stroke();
+  X.beginPath();X.moveTo(220,side==='eleje'?95:42);X.lineTo(220,515);X.strokeStyle=fold;X.lineWidth=10;X.stroke();
+  if(side==='eleje'){
+    X.beginPath();X.moveTo(148,85);X.bezierCurveTo(145,50,162,18,220,14);X.bezierCurveTo(278,18,295,50,292,85);X.bezierCurveTo(272,70,248,62,220,62);X.bezierCurveTo(192,62,168,70,148,85);
+    const hog=X.createLinearGradient(148,14,292,85);hog.addColorStop(0,sh(col,-10));hog.addColorStop(.5,col);hog.addColorStop(1,sh(col,-35));
+    X.fillStyle=hog;X.fill();X.strokeStyle=dk;X.lineWidth=1.8;X.stroke();
+    X.beginPath();X.moveTo(163,80);X.bezierCurveTo(162,52,174,26,220,22);X.bezierCurveTo(266,26,278,52,277,80);X.bezierCurveTo(262,68,244,63,220,63);X.bezierCurveTo(196,63,178,68,163,80);
+    X.fillStyle=sh(col,-32);X.fill();X.strokeStyle=dk;X.lineWidth=1.2;X.stroke();
+    X.beginPath();X.ellipse(220,64,44,28,0,0,Math.PI*2);X.fillStyle=dark(col)?ra('#fff',0.04):ra('#000',0.13);X.fill();
+    X.beginPath();X.roundRect(132+fo,320,176-fo*2,96,14);
+    const pg=X.createLinearGradient(132,320,308,416);pg.addColorStop(0,sh(col,-18));pg.addColorStop(1,sh(col,-38));
+    X.fillStyle=pg;X.fill();X.strokeStyle=dk;X.lineWidth=1.8;X.stroke();
+    X.beginPath();X.moveTo(220,320);X.lineTo(220,416);X.strokeStyle=dk;X.lineWidth=1.5;X.stroke();
+  }else{
+    X.beginPath();X.moveTo(150,86);X.bezierCurveTo(148,48,165,20,220,15);X.bezierCurveTo(275,20,292,48,290,86);X.bezierCurveTo(272,72,250,65,220,65);X.bezierCurveTo(190,65,168,72,150,86);
+    const hbg=X.createLinearGradient(150,15,290,86);hbg.addColorStop(0,sh(col,-8));hbg.addColorStop(1,sh(col,-38));
+    X.fillStyle=hbg;X.fill();X.strokeStyle=dk;X.lineWidth=1.8;X.stroke();
+  }
+  for(let i=0;i<5;i++){X.beginPath();X.moveTo(108+fo,500+i*2.5);X.bezierCurveTo(145,512+i*2,295,512+i*2,332-fo,500+i*2.5);X.strokeStyle=dk;X.lineWidth=1.6;X.globalAlpha=0.5-i*0.08;X.stroke();X.globalAlpha=1;}
+}
+
+function drawPolo(col,side){
+  const fo=fitOffset();
+  const dk=dark(col)?sh(col,50):sh(col,-60),md=sh(col,-26),hi=dark(col)?sh(col,32):sh(col,20);
+  const fold=dark(col)?ra('#fff',0.08):ra('#000',0.08);
+  X.save();X.globalAlpha=.11;X.beginPath();X.ellipse(220,508,108-fo,13,0,0,Math.PI*2);X.fillStyle='#000';X.fill();X.restore();
+  for(const[ax,bx,lx,dir]of[[96+fo,18+fo,52+fo,-1],[344-fo,422-fo,388-fo,1]]){
+    X.beginPath();X.moveTo(ax,36);X.lineTo(bx,52);X.lineTo(lx,138);X.lineTo(ax+dir*(-5),128);X.closePath();
+    const sg=X.createLinearGradient(ax,36,bx,138);sg.addColorStop(0,hi);sg.addColorStop(.6,col);sg.addColorStop(1,md);
+    X.fillStyle=sg;X.fill();X.strokeStyle=dk;X.lineWidth=1.8;X.stroke();
+  }
+  X.beginPath();
+  X.moveTo(96+fo,36);X.lineTo(91+fo,128);X.lineTo(106+fo,494);
+  X.bezierCurveTo(145,506,190,511,220,511);X.bezierCurveTo(250,511,295,506,334-fo,494);
+  X.lineTo(349-fo,128);X.lineTo(344-fo,36);
+  X.bezierCurveTo(328-fo,18,278,10,220,10);X.bezierCurveTo(162,10,112+fo,18,96+fo,36);X.closePath();
+  const bg=X.createLinearGradient(91+fo,10,349-fo,511);bg.addColorStop(0,hi);bg.addColorStop(.3,col);bg.addColorStop(.75,md);bg.addColorStop(1,sh(col,-42));
+  X.fillStyle=bg;X.fill();X.strokeStyle=dk;X.lineWidth=2;X.stroke();
+  X.beginPath();X.moveTo(220,side==='eleje'?65:36);X.lineTo(220,508);X.strokeStyle=fold;X.lineWidth=9;X.stroke();
+  if(side==='eleje'){
+    const nType=customState.neck;
+    if(nType==='v'){
+      X.beginPath();X.moveTo(180,36);X.lineTo(220,80);X.lineTo(260,36);X.bezierCurveTo(248,20,192,20,180,36);
+      X.fillStyle=sh(col,-28);X.fill();X.strokeStyle=dk;X.lineWidth=1.5;X.stroke();
+    }else if(nType==='polo'){
+      X.beginPath();X.moveTo(192,36);X.lineTo(220,10);X.lineTo(220,72);X.lineTo(208,90);X.bezierCurveTo(202,78,194,58,192,36);
+      const lg=X.createLinearGradient(192,10,220,90);lg.addColorStop(0,sh(col,-10));lg.addColorStop(1,sh(col,-40));
+      X.fillStyle=lg;X.fill();X.strokeStyle=dk;X.lineWidth=1.5;X.stroke();
+      X.beginPath();X.moveTo(248,36);X.lineTo(220,10);X.lineTo(220,72);X.lineTo(232,90);X.bezierCurveTo(238,78,246,58,248,36);
+      X.fillStyle=lg;X.fill();X.strokeStyle=dk;X.lineWidth=1.5;X.stroke();
+      X.beginPath();X.moveTo(175,36);X.bezierCurveTo(192,26,208,22,220,22);X.bezierCurveTo(232,22,248,26,265,36);X.bezierCurveTo(258,44,244,48,220,48);X.bezierCurveTo(196,48,182,44,175,36);
+      X.fillStyle=sh(col,-20);X.fill();X.strokeStyle=dk;X.lineWidth=1.5;X.stroke();
+      for(let y=72;y<=110;y+=20){X.beginPath();X.arc(220,y,4.5,0,Math.PI*2);X.fillStyle=sh(col,-45);X.fill();X.strokeStyle=dk;X.lineWidth=1;X.stroke();}
+    }else{
+      X.beginPath();X.moveTo(168,36);X.bezierCurveTo(184,54,200,62,220,62);X.bezierCurveTo(240,62,256,54,272,36);X.bezierCurveTo(256,24,240,18,220,18);X.bezierCurveTo(200,18,184,24,168,36);
+      X.fillStyle=sh(col,-28);X.fill();X.strokeStyle=dk;X.lineWidth=1.5;X.stroke();
+    }
+  }
+}
+
+function drawHosszuPolo(col,side){
+  const fo=fitOffset();
+  const dk=dark(col)?sh(col,50):sh(col,-60),md=sh(col,-24),hi=dark(col)?sh(col,30):sh(col,19);
+  const fold=dark(col)?ra('#fff',0.09):ra('#000',0.09);
+  const ujjLen=customState.ujj==='hosszu'?30:customState.ujj==='rovid'?-40:0;
+  X.save();X.globalAlpha=.11;X.beginPath();X.ellipse(220,507,106-fo,13,0,0,Math.PI*2);X.fillStyle='#000';X.fill();X.restore();
+  for(const[ax,bx,lx,dir]of[[96+fo,20+fo*2,54+fo,-1],[344-fo,420-fo*2,386-fo,1]]){
+    X.beginPath();X.moveTo(ax,38);X.lineTo(bx,55);X.lineTo(bx+dir*10,455+ujjLen);X.lineTo(lx,462+ujjLen);X.lineTo(ax+dir*(-4),132);X.closePath();
+    const sg=X.createLinearGradient(ax,38,bx,462+ujjLen);sg.addColorStop(0,hi);sg.addColorStop(.45,col);sg.addColorStop(1,md);
+    X.fillStyle=sg;X.fill();X.strokeStyle=dk;X.lineWidth=1.8;X.stroke();
+  }
+  X.beginPath();
+  X.moveTo(96+fo,38);X.lineTo(92+fo,132);X.lineTo(107+fo,496);
+  X.bezierCurveTo(146,508,190,514,220,514);X.bezierCurveTo(250,514,294,508,333-fo,496);
+  X.lineTo(348-fo,132);X.lineTo(344-fo,38);
+  if(side==='eleje'){X.bezierCurveTo(326-fo,20,278,12,220,12);X.bezierCurveTo(162,12,114+fo,20,96+fo,38);}
+  else{X.bezierCurveTo(324-fo,22,278,14,220,14);X.bezierCurveTo(162,14,116+fo,22,96+fo,38);}
+  X.closePath();
+  const bg=X.createLinearGradient(92+fo,12,348-fo,514);bg.addColorStop(0,hi);bg.addColorStop(.28,col);bg.addColorStop(.72,md);bg.addColorStop(1,sh(col,-42));
+  X.fillStyle=bg;X.fill();X.strokeStyle=dk;X.lineWidth=2;X.stroke();
+  X.beginPath();X.moveTo(220,side==='eleje'?64:38);X.lineTo(220,511);X.strokeStyle=fold;X.lineWidth=9;X.stroke();
+  if(side==='eleje'){
+    X.beginPath();X.moveTo(168,38);X.bezierCurveTo(184,56,200,64,220,64);X.bezierCurveTo(240,64,256,56,272,38);X.bezierCurveTo(256,26,240,20,220,20);X.bezierCurveTo(200,20,184,26,168,38);
+    X.fillStyle=sh(col,-28);X.fill();X.strokeStyle=dk;X.lineWidth=1.5;X.stroke();
+  }
+}
+
+function drawShort(col,side){
+  const dk=dark(col)?sh(col,48):sh(col,-58),md=sh(col,-26),hi=dark(col)?sh(col,28):sh(col,20);
+  X.save();X.globalAlpha=.13;X.beginPath();X.ellipse(220,512,138,14,0,0,Math.PI*2);X.fillStyle="#000";X.fill();X.restore();
+  X.beginPath();X.moveTo(219,126);X.lineTo(80,126);X.bezierCurveTo(66,200,60,280,56,350);X.bezierCurveTo(50,400,40,455,28,510);X.lineTo(112,510);X.bezierCurveTo(124,455,130,400,136,350);X.bezierCurveTo(146,280,172,200,219,126);X.closePath();
+  const lG=X.createLinearGradient(28,126,219,510);lG.addColorStop(0,hi);lG.addColorStop(.35,col);lG.addColorStop(.8,md);lG.addColorStop(1,sh(col,-38));
+  X.fillStyle=lG;X.fill();X.strokeStyle=dk;X.lineWidth=2;X.stroke();
+  X.beginPath();X.moveTo(221,126);X.lineTo(360,126);X.bezierCurveTo(374,200,380,280,384,350);X.bezierCurveTo(390,400,400,455,412,510);X.lineTo(328,510);X.bezierCurveTo(316,455,310,400,304,350);X.bezierCurveTo(294,280,248,200,221,126);X.closePath();
+  const rG=X.createLinearGradient(412,126,221,510);rG.addColorStop(0,hi);rG.addColorStop(.35,col);rG.addColorStop(.8,md);rG.addColorStop(1,sh(col,-38));
+  X.fillStyle=rG;X.fill();X.strokeStyle=dk;X.lineWidth=2;X.stroke();
+  X.beginPath();X.moveTo(80,80);X.lineTo(362,80);X.lineTo(360,126);X.lineTo(80,126);X.closePath();
+  const wG=X.createLinearGradient(78,80,362,126);wG.addColorStop(0,sh(col,-10));wG.addColorStop(1,sh(col,-32));
+  X.fillStyle=wG;X.fill();X.strokeStyle=dk;X.lineWidth=2;X.stroke();
+  X.beginPath();X.moveTo(80,108);X.lineTo(360,108);X.strokeStyle=dk;X.lineWidth=1;X.stroke();
+  if(side==="eleje"){
+    X.beginPath();X.moveTo(80,126);X.bezierCurveTo(82,148,96,172,120,178);X.bezierCurveTo(128,170,130,155,128,138);X.closePath();X.fillStyle=sh(col,-20);X.fill();X.strokeStyle=dk;X.lineWidth=1.5;X.stroke();
+    X.beginPath();X.moveTo(360,126);X.bezierCurveTo(358,148,344,172,320,178);X.bezierCurveTo(312,170,310,155,312,138);X.closePath();X.fillStyle=sh(col,-20);X.fill();X.strokeStyle=dk;X.lineWidth=1.5;X.stroke();
+  }else{
+    for(const px of[96,284]){
+      X.beginPath();X.roundRect(px,140,88,72,4);
+      const pG=X.createLinearGradient(px,140,px+88,212);pG.addColorStop(0,sh(col,-14));pG.addColorStop(1,sh(col,-36));
+      X.fillStyle=pG;X.fill();X.strokeStyle=dk;X.lineWidth=1.6;X.stroke();
+    }
+  }
+  X.beginPath();X.moveTo(28,510);X.bezierCurveTo(58,518,90,520,112,510);X.strokeStyle=dk;X.lineWidth=3;X.stroke();
+  X.beginPath();X.moveTo(328,510);X.bezierCurveTo(350,520,382,518,412,510);X.strokeStyle=dk;X.lineWidth=3;X.stroke();
+}
+
+// EGYEDI TERMÉK RAJZOLÓK
+function drawBogre(col,side){
+  const dk=dark(col)?sh(col,50):sh(col,-60),hi=dark(col)?sh(col,35):sh(col,22),md=sh(col,-26);
+  X.save();X.globalAlpha=.13;X.beginPath();X.ellipse(220,490,90,11,0,0,Math.PI*2);X.fillStyle='#000';X.fill();X.restore();
+  // Bögre test
+  X.beginPath();X.moveTo(130,160);X.bezierCurveTo(125,200,122,360,128,430);X.bezierCurveTo(148,448,292,448,312,430);X.bezierCurveTo(318,360,315,200,310,160);X.closePath();
+  const bg=X.createLinearGradient(122,160,318,448);bg.addColorStop(0,hi);bg.addColorStop(.4,col);bg.addColorStop(1,md);
+  X.fillStyle=bg;X.fill();X.strokeStyle=dk;X.lineWidth=2;X.stroke();
+  // Felső perem
+  X.beginPath();X.ellipse(220,160,90,16,0,0,Math.PI*2);
+  const tg=X.createLinearGradient(130,144,310,176);tg.addColorStop(0,hi);tg.addColorStop(1,md);
+  X.fillStyle=tg;X.fill();X.strokeStyle=dk;X.lineWidth=1.5;X.stroke();
+  // Alsó perem
+  X.beginPath();X.ellipse(220,430,92,14,0,0,Math.PI*2);X.fillStyle=sh(col,-32);X.fill();X.strokeStyle=dk;X.lineWidth=1.5;X.stroke();
+  // Fogantyú
+  X.beginPath();X.moveTo(310,230);X.bezierCurveTo(380,230,390,330,310,350);X.strokeStyle=dk;X.lineWidth=12;X.stroke();
+  X.beginPath();X.moveTo(310,230);X.bezierCurveTo(370,230,378,330,310,350);X.strokeStyle=col;X.lineWidth=7;X.stroke();
+  // Fény
+  X.beginPath();X.moveTo(150,200);X.bezierCurveTo(148,280,148,360,150,420);X.strokeStyle=dark(col)?ra('#fff',0.1):ra('#fff',0.15);X.lineWidth=8;X.lineCap='round';X.stroke();
+  if(side==='eleje'){
+    X.font='bold 11px Space Mono,monospace';X.fillStyle=dark(col)?ra('#fff',0.35):ra('#000',0.35);X.textAlign='center';X.fillText('NYOMTATÁSI TERÜLET',220,290);X.fillText('100ml × 80mm',220,308);X.textAlign='left';
+  }
+}
+
+function drawSapka(col,side){
+  const dk=dark(col)?sh(col,50):sh(col,-60),hi=dark(col)?sh(col,35):sh(col,22),md=sh(col,-26);
+  X.save();X.globalAlpha=.12;X.beginPath();X.ellipse(220,500,130,13,0,0,Math.PI*2);X.fillStyle='#000';X.fill();X.restore();
+  // Ernyő
+  X.beginPath();X.moveTo(90,310);X.bezierCurveTo(80,340,90,370,220,375);X.bezierCurveTo(350,370,360,340,350,310);X.closePath();
+  const eg=X.createLinearGradient(90,310,350,375);eg.addColorStop(0,sh(col,-28));eg.addColorStop(1,sh(col,-50));
+  X.fillStyle=eg;X.fill();X.strokeStyle=dk;X.lineWidth=2;X.stroke();
+  // Sapka fő rész
+  X.beginPath();X.moveTo(100,320);X.bezierCurveTo(96,240,100,130,220,100);X.bezierCurveTo(340,130,344,240,340,320);X.bezierCurveTo(300,334,140,334,100,320);X.closePath();
+  const sg=X.createLinearGradient(96,100,344,334);sg.addColorStop(0,hi);sg.addColorStop(.35,col);sg.addColorStop(1,md);
+  X.fillStyle=sg;X.fill();X.strokeStyle=dk;X.lineWidth=2;X.stroke();
+  // Panel varrások
+  for(const[ax,ay,bx,by] of[[220,104,200,320],[220,104,240,320],[220,104,160,310],[220,104,280,310]]){
+    X.beginPath();X.moveTo(ax,ay);X.lineTo(bx,by);X.strokeStyle=dark(col)?ra('#fff',0.08):ra('#000',0.1);X.lineWidth=1.5;X.setLineDash([4,4]);X.stroke();X.setLineDash([]);
+  }
+  // Zárókapocs tetején
+  X.beginPath();X.arc(220,110,14,0,Math.PI*2);X.fillStyle=sh(col,-36);X.fill();X.strokeStyle=dk;X.lineWidth=2;X.stroke();
+  // Snapback klipsz
+  X.beginPath();X.roundRect(172,328,96,22,3);X.fillStyle='#222';X.fill();X.strokeStyle='#444';X.lineWidth=1.5;X.stroke();
+  X.beginPath();X.roundRect(180,332,80,14,2);X.fillStyle='#333';X.fill();
+  for(let i=0;i<7;i++){X.beginPath();X.moveTo(190+i*12,332);X.lineTo(190+i*12,346);X.strokeStyle='#555';X.lineWidth=1;X.stroke();}
+  if(side==='eleje'){
+    X.save();X.beginPath();X.ellipse(220,230,70,52,0,0,Math.PI*2);X.clip();
+    X.font='bold 11px Space Mono,monospace';X.fillStyle=dark(col)?ra('#fff',0.3):ra('#000',0.3);X.textAlign='center';X.fillText('FRONT PANEL',220,228);X.fillText('60×50mm',220,244);X.restore();X.textAlign='left';
+  }
+}
+
+function drawTotebag(col,side){
+  const dk=dark(col)?sh(col,50):sh(col,-60),hi=dark(col)?sh(col,35):sh(col,22),md=sh(col,-26);
+  X.save();X.globalAlpha=.12;X.beginPath();X.ellipse(220,500,110,12,0,0,Math.PI*2);X.fillStyle='#000';X.fill();X.restore();
+  // Fogók
+  for(const[sx,sy,ex,ey] of[[160,180,180,100],[280,180,260,100]]){
+    X.beginPath();X.moveTo(sx,sy);X.bezierCurveTo(sx-10,140,ex+10,120,ex,sy);X.lineTo(ex,sy);X.strokeStyle=sh(col,-38);X.lineWidth=14;X.lineCap='round';X.stroke();
+    X.beginPath();X.moveTo(sx,sy);X.bezierCurveTo(sx-10,140,ex+10,120,ex,sy);X.strokeStyle=sh(col,-22);X.lineWidth=9;X.stroke();
+  }
+  // Táska test
+  X.beginPath();X.moveTo(100,178);X.lineTo(340,178);X.lineTo(328,480);X.bezierCurveTo(300,492,140,492,112,480);X.closePath();
+  const bg=X.createLinearGradient(100,178,340,492);bg.addColorStop(0,hi);bg.addColorStop(.4,col);bg.addColorStop(1,md);
+  X.fillStyle=bg;X.fill();X.strokeStyle=dk;X.lineWidth=2;X.stroke();
+  // Felső hajtás
+  X.beginPath();X.roundRect(98,175,244,28,2);X.fillStyle=sh(col,-22);X.fill();X.strokeStyle=dk;X.lineWidth=1.5;X.stroke();
+  // Fény
+  X.beginPath();X.moveTo(124,200);X.lineTo(120,470);X.strokeStyle=dark(col)?ra('#fff',0.1):ra('#fff',0.14);X.lineWidth=10;X.lineCap='round';X.stroke();
+  if(side==='eleje'){
+    X.font='bold 11px Space Mono,monospace';X.fillStyle=dark(col)?ra('#fff',0.3):ra('#000',0.3);X.textAlign='center';X.fillText('NYOMTATÁSI',220,306);X.fillText('TERÜLET',220,322);X.fillText('200×200mm',220,338);X.textAlign='left';
+  }
+}
+
+function drawTelefon(col,side){
+  const dk=dark(col)?sh(col,50):sh(col,-60),hi=dark(col)?sh(col,35):sh(col,22),md=sh(col,-26);
+  X.save();X.globalAlpha=.12;X.beginPath();X.ellipse(220,500,68,9,0,0,Math.PI*2);X.fillStyle='#000';X.fill();X.restore();
+  // Tok külső
+  X.beginPath();X.roundRect(132,90,176,368,24);
+  const bg=X.createLinearGradient(132,90,308,458);bg.addColorStop(0,hi);bg.addColorStop(.4,col);bg.addColorStop(1,md);
+  X.fillStyle=bg;X.fill();X.strokeStyle=dk;X.lineWidth=2.5;X.stroke();
+  // Telefon képernyő terület
+  X.beginPath();X.roundRect(144,108,152,305,14);X.fillStyle=dark(col)?ra('#fff',0.06):ra('#000',0.1);X.fill();X.strokeStyle=dk;X.lineWidth=1.5;X.stroke();
+  // Kamera kiemelés
+  X.beginPath();X.roundRect(176,95,88,30,8);X.fillStyle=sh(col,-38);X.fill();X.strokeStyle=dk;X.lineWidth=1;X.stroke();
+  for(const cx of[196,220,244]){X.beginPath();X.arc(cx,110,8,0,Math.PI*2);X.fillStyle='#111';X.fill();X.strokeStyle='#333';X.lineWidth=1;X.stroke();}
+  // Gombok
+  X.beginPath();X.roundRect(130,200,6,40,3);X.fillStyle=sh(col,-36);X.fill();X.strokeStyle=dk;X.lineWidth=1;X.stroke();
+  X.beginPath();X.roundRect(304,190,6,30,3);X.fillStyle=sh(col,-36);X.fill();X.strokeStyle=dk;X.lineWidth=1;X.stroke();
+  if(side==='eleje'){
+    X.font='bold 10px Space Mono,monospace';X.fillStyle=dark(col)?ra('#fff',0.3):ra('#000',0.28);X.textAlign='center';X.fillText('PRINT AREA',220,262);X.fillText('hátlap',220,276);X.textAlign='left';
+  }
+}
+
+function drawEgyediGenerikus(col,side,emoji,name){
+  X.save();X.globalAlpha=.13;X.beginPath();X.ellipse(220,490,110,12,0,0,Math.PI*2);X.fillStyle='#000';X.fill();X.restore();
+  X.fillStyle=dark(col)?ra('#fff',0.04):ra('#000',0.04);X.beginPath();X.roundRect(80,120,280,330,18);X.fill();
+  X.strokeStyle=dark(col)?ra('#fff',0.18):ra('#000',0.18);X.lineWidth=2;X.setLineDash([8,6]);X.beginPath();X.roundRect(80,120,280,330,18);X.stroke();X.setLineDash([]);
+  X.font='72px serif';X.textAlign='center';X.fillStyle=ra('#d4a020',0.7);X.fillText(emoji,220,295);
+  X.font='bold 13px Barlow Condensed,sans-serif';X.fillStyle=ra('#d4a020',0.9);X.fillText(name.toUpperCase(),220,338);
+  X.font='10px Space Mono,monospace';X.fillStyle=ra('#64607a',1);X.fillText('Bal panel → Logó feltöltés',220,360);
+  X.textAlign='left';X.restore();
+}
+
+const GARMENTS={
+  pulover:drawPulover,polo:drawPolo,hosszupolo:drawHosszuPolo,nadrag:drawShort,
+  bogre:drawBogre,sapka:drawSapka,totak:drawTotebag,telefon:drawTelefon,
+  parnat:(c,s)=>drawEgyediGenerikus(c,s,'🛋️','Párna'),
+  poster:(c,s)=>drawEgyediGenerikus(c,s,'🖼️','Poszter / Print'),
+  sticker:(c,s)=>drawEgyediGenerikus(c,s,'⭐','Matrica szett'),
+  zaszlo:(c,s)=>drawEgyediGenerikus(c,s,'🚩','Zászló / Banner'),
+  notebook:(c,s)=>drawEgyediGenerikus(c,s,'📒','Notebook'),
+  kituzok:(c,s)=>drawEgyediGenerikus(c,s,'📌','Kitűzők'),
+  kulcstarto:(c,s)=>drawEgyediGenerikus(c,s,'🔑','Kulcstartó'),
+  egerepad:(c,s)=>drawEgyediGenerikus(c,s,'🖱️','Egérpad'),
+};
+
+function drawPattern(col){
+  const p=customState.pat,c2=customState.col2;
+  if(p==='none')return;
+  X.save();X.globalAlpha=.18;
+  if(p==='stripes'){for(let i=-H;i<W+H;i+=22){X.beginPath();X.moveTo(i,0);X.lineTo(i+H,H);X.strokeStyle=c2;X.lineWidth=10;X.stroke();}}
+  else if(p==='grid'){for(let i=0;i<W;i+=20){X.beginPath();X.moveTo(i,0);X.lineTo(i,H);X.strokeStyle=c2;X.lineWidth=1;X.stroke();}for(let j=0;j<H;j+=20){X.beginPath();X.moveTo(0,j);X.lineTo(W,j);X.strokeStyle=c2;X.lineWidth=1;X.stroke();}}
+  else if(p==='dots'){for(let i=10;i<W;i+=20)for(let j=10;j<H;j+=20){X.beginPath();X.arc(i,j,3,0,Math.PI*2);X.fillStyle=c2;X.fill();}}
+  X.restore();
+}
+
+function drawCustomText(){
+  const t=customState.text;if(!t)return;
+  X.save();X.font=customState.font;X.fillStyle=customState.color;X.textAlign='center';
+  X.shadowColor='rgba(0,0,0,0.4)';X.shadowBlur=6;
+  const posMap={mell:[220,180],has:[220,300],hát:[220,260],gallér:[220,130]};
+  const[tx,ty]=posMap[customState.pos]||[220,200];
+  if(customState.pos==='hát'&&nezet==='eleje'){X.restore();return;}
+  if(customState.pos!=='hát'&&nezet==='hátuja'){X.restore();return;}
+  X.fillText(t,tx,ty);X.restore();
+}
+
+function draw(){
+  X.clearRect(0,0,W,H);
+  if(GARMENTS[gType])GARMENTS[gType](gCol,nezet);
+  drawPattern(gCol);
+  drawCustomText();
+  for(const l of getLayers())drawLayer(l);
+  const sel=getLayers().find(l=>l.id===selId);
+  if(sel)drawHandles(sel);
+}
+
+function drawLayer(l){X.save();X.globalAlpha=l.op;X.translate(l.x+l.w/2,l.y+l.h/2);X.rotate(l.rot*Math.PI/180);X.scale(l.fh?-1:1,l.fv?-1:1);X.drawImage(l.img,-l.w/2,-l.h/2,l.w,l.h);X.restore();}
+
+function drawHandles(l){
+  const r=l.rot*Math.PI/180,hw=l.w/2,hh=l.h/2;
+  X.save();X.translate(l.x+hw*2,l.y+hh*2);X.rotate(r);X.translate(-hw,-hh);
+  X.strokeStyle='rgba(255,68,34,0.75)';X.lineWidth=1.5;X.setLineDash([5,3]);X.strokeRect(0,0,l.w,l.h);X.setLineDash([]);
+  X.beginPath();X.moveTo(hw,-1);X.lineTo(hw,-26);X.strokeStyle='#ff4422';X.lineWidth=1.5;X.stroke();
+  [[0,0],[hw,0],[l.w,0],[l.w,hh],[l.w,l.h],[hw,l.h],[0,l.h],[0,hh],[hw,-30]].forEach(([px,py],i)=>{
+    X.beginPath();if(i===8)X.arc(px,py,7,0,Math.PI*2);else X.rect(px-HS/2,py-HS/2,HS,HS);
+    X.fillStyle=i===8?'#d4a020':(i%2===0?'#ff4422':'#fff');X.fill();X.strokeStyle='rgba(0,0,0,.4)';X.lineWidth=1;X.stroke();
+  });
+  X.restore();
+}
+
+function getHH(l,mx,my){const r=-l.rot*Math.PI/180,cx2=l.x+l.w/2,cy2=l.y+l.h/2;const lx=(mx-cx2)*Math.cos(r)-(my-cy2)*Math.sin(r),ly=(mx-cx2)*Math.sin(r)+(my-cy2)*Math.cos(r);const hw=l.w/2,hh=l.h/2;const pts=[[-hw,-hh],[0,-hh],[hw,-hh],[hw,0],[hw,hh],[0,hh],[-hw,hh],[-hw,0],[0,-hh-30]];for(let i=0;i<pts.length;i++)if(Math.abs(lx-pts[i][0])<(i===8?14:HS+3)&&Math.abs(ly-pts[i][1])<(i===8?14:HS+3))return i;return -1;}
+function hit(l,mx,my){const r=-l.rot*Math.PI/180,cx2=l.x+l.w/2,cy2=l.y+l.h/2;const lx=(mx-cx2)*Math.cos(r)-(my-cy2)*Math.sin(r),ly=(mx-cx2)*Math.sin(r)+(my-cy2)*Math.cos(r);return Math.abs(lx)<l.w/2+3&&Math.abs(ly)<l.h/2+3;}
+function gpos(e){const r=cv.getBoundingClientRect(),sx=cv.width/r.width,sy=cv.height/r.height,cl=e.touches?e.touches[0]:e;return{x:(cl.clientX-r.left)*sx,y:(cl.clientY-r.top)*sy};}
+
+cv.addEventListener('mousedown',startD);cv.addEventListener('touchstart',e=>{e.preventDefault();startD(e);},{passive:false});
+function startD(e){const{x,y}=gpos(e),layers=getLayers(),sel=layers.find(l=>l.id===selId);if(sel){const h=getHH(sel,x,y);if(h>=0){drag={t:'h',id:sel.id,h,sx:x,sy:y,ow:sel.w,oh:sel.h,ox:sel.x,oy:sel.y,cx:sel.x+sel.w/2,cy:sel.y+sel.h/2};return;}}for(let i=layers.length-1;i>=0;i--){if(hit(layers[i],x,y)){selId=layers[i].id;drag={t:'m',id:selId,sx:x,sy:y,ox:layers[i].x,oy:layers[i].y};syncR();updLL();draw();return;}}selId=null;drag=null;syncR();updLL();draw();}
+window.addEventListener('mousemove',doD);window.addEventListener('touchmove',e=>{e.preventDefault();doD(e);},{passive:false});
+function doD(e){if(!drag)return;const{x,y}=gpos(e),layers=getLayers(),l=layers.find(l=>l.id===drag.id);if(!l)return;if(drag.t==='m'){l.x=drag.ox+(x-drag.sx);l.y=drag.oy+(y-drag.sy);}else if(drag.h===8){l.rot=Math.round(Math.atan2(y-drag.cy,x-drag.cx)*180/Math.PI+90);document.getElementById('rtR').value=l.rot;document.getElementById('rtV').textContent=l.rot+'°';}else{const d=Math.hypot(x-drag.cx,y-drag.cy),od=Math.hypot(drag.sx-drag.cx,drag.sy-drag.cy);if(od<1)return;const s=d/od;l.w=Math.max(14,drag.ow*s);l.h=Math.max(14,drag.oh*s);l.x=drag.cx-l.w/2;l.y=drag.cy-l.h/2;const p=Math.round(l.w/drag.ow*100);document.getElementById('szR').value=p;document.getElementById('szV').textContent=p+'%';}draw();}
+window.addEventListener('mouseup',()=>drag=null);window.addEventListener('touchend',()=>drag=null);
+
+function syncR(){const l=getLayers().find(l=>l.id===selId);document.getElementById('nsel').style.display=l?'none':'block';document.getElementById('ctrls').style.display=l?'flex':'none';if(l){document.getElementById('rtR').value=l.rot;document.getElementById('rtV').textContent=l.rot+'°';document.getElementById('opR').value=Math.round(l.op*100);document.getElementById('opV').textContent=Math.round(l.op*100)+'%';}}
+function doSize(v){const l=getLayers().find(l=>l.id===selId);if(!l)return;if(!baseSz[l.id])baseSz[l.id]={w:l.w,h:l.h};const s=v/100,cx2=l.x+l.w/2,cy2=l.y+l.h/2;l.w=baseSz[l.id].w*s;l.h=baseSz[l.id].h*s;l.x=cx2-l.w/2;l.y=cy2-l.h/2;document.getElementById('szV').textContent=v+'%';draw();}
+function doRot(v){const l=getLayers().find(l=>l.id===selId);if(!l)return;l.rot=parseInt(v);document.getElementById('rtV').textContent=v+'°';draw();}
+function doOpac(v){const l=getLayers().find(l=>l.id===selId);if(!l)return;l.op=v/100;document.getElementById('opV').textContent=v+'%';draw();}
+function doFH(){const l=getLayers().find(l=>l.id===selId);if(l){l.fh=!l.fh;draw();}}
+function doFV(){const l=getLayers().find(l=>l.id===selId);if(l){l.fv=!l.fv;draw();}}
+function doDel(){const k=gType+'-'+nezet;allLayers[k]=getLayers().filter(l=>l.id!==selId);selId=null;syncR();updLL();draw();}
+function doCenter(){const l=getLayers().find(l=>l.id===selId);if(!l)return;l.x=W/2-l.w/2;l.y=H/2-l.h/2;draw();}
+function doUp(){const layers=getLayers(),i=layers.findIndex(l=>l.id===selId);if(i<layers.length-1){[layers[i],layers[i+1]]=[layers[i+1],layers[i]];draw();updLL();}}
+function doDown(){const layers=getLayers(),i=layers.findIndex(l=>l.id===selId);if(i>0){[layers[i],layers[i-1]]=[layers[i-1],layers[i]];draw();updLL();}}
+
+const CLOTHING_TYPES=['pulover','polo','hosszupolo','nadrag'];
+
+function pickG(b){
+  document.querySelectorAll('#gg .gb').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');gType=b.dataset.g;
+  const info=prodMap[gType]||{name:gType,price:0};
+  document.getElementById('sumRuha').textContent=info.name;
+  selId=null;syncR();updLL();draw();
+}
+
+function pickProd(b){
+  document.querySelectorAll('.prod-card').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');
+  gType=b.dataset.prod;
+  const info=prodMap[gType]||{name:gType,price:0};
+  document.getElementById('sumRuha').textContent=info.name;
+  selId=null;syncR();updLL();draw();
+  // nézet gombok elrejtése egyedi termékeknél
+  const isCloth=CLOTHING_TYPES.includes(gType);
+  document.getElementById('vFront').disabled=!isCloth;
+  document.getElementById('vBack').disabled=!isCloth;
+  if(!isCloth){setView('eleje');}
+}
+
+function setView(v){nezet=v;document.getElementById('vFront').classList.toggle('on',v==='eleje');document.getElementById('vBack').classList.toggle('on',v==='hátulja');selId=null;syncR();updLL();draw();}
+function pickC(el){document.querySelectorAll('.sw').forEach(s=>s.classList.remove('on'));el.classList.add('on');gCol=el.dataset.c;draw();}
+function setCC(v){document.querySelectorAll('.sw').forEach(s=>s.classList.remove('on'));gCol=v;draw();}
+
+const uzEl=document.getElementById('uz');
+uzEl.addEventListener('dragover',e=>{e.preventDefault();uzEl.classList.add('dg');});
+uzEl.addEventListener('dragleave',()=>uzEl.classList.remove('dg'));
+uzEl.addEventListener('drop',e=>{e.preventDefault();uzEl.classList.remove('dg');handleFiles(e.dataTransfer.files);});
+const uzEl2=document.getElementById('uz2');
+uzEl2.addEventListener('dragover',e=>{e.preventDefault();uzEl2.classList.add('dg');});
+uzEl2.addEventListener('dragleave',()=>uzEl2.classList.remove('dg'));
+uzEl2.addEventListener('drop',e=>{e.preventDefault();uzEl2.classList.remove('dg');handleFiles(e.dataTransfer.files);});
+
+function handleFiles(files){for(const f of files){if(!f.type.startsWith('image/'))continue;const r=new FileReader();r.onload=ev=>{imgs.push({src:ev.target.result,name:f.name});renderLib();};r.readAsDataURL(f);}}
+function renderLib(){const lib=document.getElementById('lib');if(!imgs.length){lib.innerHTML='<div class="mm">Még nincs kép</div>';return;}lib.innerHTML='';imgs.forEach(img=>{const el=document.createElement('img');el.src=img.src;el.className='li';el.title=img.name;el.onclick=()=>placeImg(img,el);lib.appendChild(el);});}
+let idc=1;
+function placeImg(imgData,el){document.querySelectorAll('.li').forEach(e=>e.classList.remove('on'));el.classList.add('on');const im=new Image();im.src=imgData.src;im.onload=()=>{const mx=130,s=Math.min(mx/im.width,mx/im.height,1),w=im.width*s,h=im.height*s,id=idc++;const k=gType+'-'+nezet;if(!allLayers[k])allLayers[k]=[];allLayers[k].push({id,img:im,x:W/2-w/2,y:H/2-h/2,w,h,rot:0,op:1,fh:false,fv:false,name:imgData.name});selId=id;baseSz[id]={w,h};syncR();updLL();draw();};}
+function updLL(){const layers=getLayers(),ll=document.getElementById('ll');if(!layers.length){ll.innerHTML='<div class="mm">Még nincs réteg</div>';return;}ll.innerHTML='';[...layers].reverse().forEach(l=>{const d=document.createElement('div');d.className='li2'+(l.id===selId?' on':'');const th=document.createElement('img');th.src=l.img.src;th.className='lth';const nm=document.createElement('span');nm.className='ln';nm.textContent=l.name.replace(/\.[^.]+$/,'').slice(0,13);const dl=document.createElement('button');dl.className='ld';dl.textContent='✕';dl.onclick=e=>{e.stopPropagation();const k=gType+'-'+nezet;allLayers[k]=getLayers().filter(x=>x.id!==l.id);if(selId===l.id){selId=null;syncR();}updLL();draw();};d.onclick=()=>{selId=l.id;syncR();updLL();draw();};d.append(th,nm,dl);ll.appendChild(d);});}
+
+function applyCustom(){
+  customState.text=document.getElementById('trText').value;
+  customState.font=document.getElementById('trFont').value;
+  customState.color=document.getElementById('trColor').value;
+  customState.col2=document.getElementById('trCol2').value;
+  document.getElementById('trColorHex').textContent=customState.color;
+  document.getElementById('sumText').textContent=customState.text||'—';
+  draw();
+}
+function pickPos(b){document.querySelectorAll('[data-pos]').forEach(x=>x.classList.remove('on'));b.classList.add('on');customState.pos=b.dataset.pos;draw();}
+function pickFit(b){document.querySelectorAll('[data-fit]').forEach(x=>x.classList.remove('on'));b.classList.add('on');customState.fit=b.dataset.fit;document.getElementById('sumFazon').textContent=b.textContent;draw();}
+function pickNeck(b){document.querySelectorAll('[data-neck]').forEach(x=>x.classList.remove('on'));b.classList.add('on');customState.neck=b.dataset.neck;document.getElementById('sumGaller').textContent=b.textContent;draw();}
+function pickUjj(b){document.querySelectorAll('[data-ujj]').forEach(x=>x.classList.remove('on'));b.classList.add('on');customState.ujj=b.dataset.ujj;document.getElementById('sumUjj').textContent=b.textContent;draw();}
+function pickPat(b){document.querySelectorAll('[data-pat]').forEach(x=>x.classList.remove('on'));b.classList.add('on');customState.pat=b.dataset.pat;document.getElementById('sumPat').textContent=b.textContent;document.getElementById('stripe2row').style.display=customState.pat!=='none'?'flex':'none';draw();}
+
+function switchTab(btn){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));
+  document.querySelectorAll('.tabpanel').forEach(p=>p.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('tab-'+btn.dataset.tab).classList.add('on');
+}
+
+// LOGO
+const lc=document.getElementById('lc'),LC=lc.getContext('2d');
+let lTool='rajz',lColor='#ffffff',lDrawing=false,lStart={};
+function setLTool(b){document.querySelectorAll('.lt').forEach(x=>x.classList.remove('on'));b.classList.add('on');lTool=b.dataset.ltool;lc.style.cursor=lTool==='rad'?'cell':'crosshair';}
+function pickLC(el){document.querySelectorAll('.lcsw').forEach(x=>x.classList.remove('on'));el.classList.add('on');lColor=el.dataset.c;document.getElementById('lcCol').value=lColor;}
+function setLCColor(v){document.querySelectorAll('.lcsw').forEach(x=>x.classList.remove('on'));lColor=v;}
+lc.addEventListener('mousedown',e=>{lDrawing=true;const r=lc.getBoundingClientRect();lStart={x:(e.clientX-r.left)*(lc.width/r.width),y:(e.clientY-r.top)*(lc.height/r.height)};if(lTool==='rajz'||lTool==='rad'){LC.beginPath();LC.moveTo(lStart.x,lStart.y);}});
+lc.addEventListener('mousemove',e=>{if(!lDrawing)return;const r=lc.getBoundingClientRect(),x=(e.clientX-r.left)*(lc.width/r.width),y=(e.clientY-r.top)*(lc.height/r.height),bs=parseInt(document.getElementById('lBrush').value);if(lTool==='rajz'){LC.lineTo(x,y);LC.strokeStyle=lColor;LC.lineWidth=bs;LC.lineCap='round';LC.lineJoin='round';LC.stroke();}else if(lTool==='rad'){LC.lineTo(x,y);LC.strokeStyle='rgba(0,0,0,1)';LC.lineWidth=bs*2;LC.lineCap='round';LC.globalCompositeOperation='destination-out';LC.stroke();LC.globalCompositeOperation='source-over';}});
+lc.addEventListener('mouseup',e=>{if(!lDrawing)return;lDrawing=false;const r=lc.getBoundingClientRect(),x=(e.clientX-r.left)*(lc.width/r.width),y=(e.clientY-r.top)*(lc.height/r.height),bs=parseInt(document.getElementById('lBrush').value);if(lTool==='kor'){LC.beginPath();const rx=Math.abs(x-lStart.x)/2,ry=Math.abs(y-lStart.y)/2,cx=(lStart.x+x)/2,cy=(lStart.y+y)/2;LC.ellipse(cx,cy,rx||10,ry||10,0,0,Math.PI*2);LC.fillStyle=lColor;LC.fill();}else if(lTool==='negyzet'){LC.fillStyle=lColor;LC.fillRect(lStart.x,lStart.y,x-lStart.x,y-lStart.y);}else if(lTool==='szoveg'){const txt=document.getElementById('logoText').value||'BRAND';LC.font=`bold ${bs*3+10}px Barlow Condensed,sans-serif`;LC.fillStyle=lColor;LC.fillText(txt,lStart.x,lStart.y);}});
+lc.addEventListener('mouseleave',()=>{if(lDrawing)lDrawing=false;});
+function clearLogo(){LC.clearRect(0,0,lc.width,lc.height);}
+function exportLogoToCanvas(){const tmp=lc.toDataURL('image/png');const im=new Image();im.onload=()=>{const mx=120,s=Math.min(mx/im.width,mx/im.height,1),w=im.width*s,h=im.height*s,id=idc++;const k=gType+'-'+nezet;if(!allLayers[k])allLayers[k]=[];allLayers[k].push({id,img:im,x:W/2-w/2,y:H/2-h/2,w,h,rot:0,op:1,fh:false,fv:false,name:'logo'});selId=id;baseSz[id]={w,h};syncR();updLL();draw();};im.src=tmp;}
+
+// STICKY
+const snEl=document.getElementById('sn');let snDrag=null;
+function toggleSticky(){const v=snEl.style.display==='block';snEl.style.display=v?'none':'block';document.getElementById('sbtn').classList.toggle('on',!v);}
+function hideSticky(){snEl.style.display='none';document.getElementById('sbtn').classList.remove('on');}
+snEl.addEventListener('mousedown',e=>{if(e.target.tagName==='TEXTAREA'||e.target.tagName==='BUTTON')return;e.preventDefault();snDrag={ox:parseInt(snEl.style.left)||0,oy:parseInt(snEl.style.top)||0,sx:e.clientX,sy:e.clientY};});
+window.addEventListener('mousemove',e=>{if(!snDrag)return;const cwr=document.getElementById('cw').getBoundingClientRect();snEl.style.left=Math.max(0,Math.min(cwr.width-snEl.offsetWidth,snDrag.ox+(e.clientX-snDrag.sx)))+'px';snEl.style.top=Math.max(0,Math.min(cwr.height-snEl.offsetHeight,snDrag.oy+(e.clientY-snDrag.sy)))+'px';});
+window.addEventListener('mouseup',()=>snDrag=null);
+
+function toggleTips(){const b=document.getElementById('tpBd'),h=document.getElementById('tpHd');const o=b.style.display!=='none';b.style.display=o?'none':'grid';h.classList.toggle('op',!o);}
+
+// KOSÁR FUNKCIÓK
+function addToCart(){
+  const note=document.getElementById('note').value.trim();
+  if(!note){
+    document.getElementById('note').classList.add('err');
+    document.getElementById('noteErr').classList.add('show');
+    document.getElementById('note').focus();
+    return;
+  }
+  document.getElementById('note').classList.remove('err');
+  document.getElementById('noteErr').classList.remove('show');
+  const info=prodMap[gType]||{emoji:'📦',name:gType,price:0};
+  const item={
+    id:cartIdC++,
+    type:gType,
+    emoji:info.emoji,
+    name:info.name,
+    price:info.price,
+    color:gCol,
+    note:note,
+    text:customState.text,
+    fit:customState.fit,
+    preview:cv.toDataURL('image/png')
+  };
+  cart.push(item);
+  updCart();
+  openCart();
+  showToast('✓ Kosárba helyezve!','grn');
+}
+
+function updCart(){
+  const badge=document.getElementById('cartBadge');
+  const total=cart.reduce((s,i)=>s+i.price,0);
+  badge.textContent=cart.length;
+  badge.classList.toggle('show',cart.length>0);
+  document.getElementById('cartTotal').textContent=total.toLocaleString('hu-HU')+' Ft';
+  document.getElementById('sumCartCount').textContent=cart.length+' db';
+  document.getElementById('sumCartPrice').textContent=total.toLocaleString('hu-HU')+' Ft';
+  renderCartItems();
+}
+
+function renderCartItems(){
+  const el=document.getElementById('cartItems');
+  if(!cart.length){
+    el.innerHTML='<div class="cart-empty"><div class="ei">🛒</div><div>A kosár üres.<br>Tervezz valamit és add hozzá!</div></div>';
+    return;
+  }
+  el.innerHTML='';
+  cart.forEach(item=>{
+    const d=document.createElement('div');
+    d.className='cart-item';
+    d.innerHTML=`
+      <div class="cart-item-thumb">${item.emoji}</div>
+      <div class="cart-item-info">
+        <div class="cart-item-name">${item.name}</div>
+        <div class="cart-item-detail">
+          Szín: ${item.color}${item.text?' · "'+item.text+'"':''}<br>
+          ${item.note.slice(0,40)}${item.note.length>40?'...':''}
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px">
+        <div class="cart-item-price">~${item.price.toLocaleString('hu-HU')} Ft</div>
+        <button class="cart-item-del" onclick="removeFromCart(${item.id})">✕</button>
+      </div>
+    `;
+    el.appendChild(d);
+  });
+}
+
+function removeFromCart(id){cart=cart.filter(i=>i.id!==id);updCart();showToast('Eltávolítva a kosárból','acc');}
+
+function openCart(){document.getElementById('cartModal').classList.add('open');}
+function closeCart(){document.getElementById('cartModal').classList.remove('open');}
+
+function checkoutCart(){
+  if(!cart.length){showToast('A kosár üres!','acc');return;}
+  closeCart();
+  const sum=cart.map(i=>`<strong>${i.name}</strong> — ${i.price.toLocaleString('hu-HU')} Ft`).join('<br>');
+  const total=cart.reduce((s,i)=>s+i.price,0);
+  document.getElementById('orderSum').innerHTML=sum+`<br><br><strong>Összesen:</strong> ~${total.toLocaleString('hu-HU')} Ft`;
+  document.getElementById('orderModal').classList.add('show');
+}
+
+// EXPORT
+function exportImg(){
+  const tmp=selId;selId=null;draw();
+  const note=document.getElementById('note').value.trim();
+  if(note){X.save();X.fillStyle='rgba(8,7,2,0.9)';X.beginPath();X.roundRect(13,H-76,W-26,60,5);X.fill();X.fillStyle='#c0a030';X.font='11px Space Mono,monospace';(note.match(/.{1,56}/g)||[note]).slice(0,3).forEach((ln,i)=>X.fillText(ln,21,H-52+i*17));X.restore();}
+  const info=prodMap[gType]||{name:gType};
+  const a=document.createElement('a');a.download='merch-factory-'+info.name.replace(/\s/g,'-').toLowerCase()+'.png';a.href=cv.toDataURL('image/png');a.click();
+  selId=tmp;draw();
+}
+
+function clearAll(){if(getLayers().length&&!confirm('Töröljük az összes réteget ezen a nézeten?'))return;const k=gType+'-'+nezet;allLayers[k]=[];selId=null;syncR();updLL();draw();}
+
+function openOrder(){
+  const note=document.getElementById('note').value.trim();
+  if(!note){document.getElementById('note').classList.add('err');document.getElementById('noteErr').classList.add('show');document.getElementById('note').focus();return;}
+  document.getElementById('note').classList.remove('err');document.getElementById('noteErr').classList.remove('show');
+  const info=prodMap[gType]||{name:gType,price:0};
+  const sum=`<strong>Termék:</strong> ${info.name}<br><strong>Szín:</strong> ${gCol}<br><strong>Fazon:</strong> ${customState.fit} &nbsp; <strong>Gallér:</strong> ${customState.neck}<br><strong>Mintázat:</strong> ${customState.pat}<br>${customState.text?`<strong>Felirat:</strong> "${customState.text}"<br>`:''}<strong>Megjegyzés:</strong> ${note}<br><strong>Becsült ár:</strong> ~${info.price.toLocaleString('hu-HU')} Ft`;
+  document.getElementById('orderSum').innerHTML=sum;
+  document.getElementById('orderModal').classList.add('show');
+}
+function closeOrder(){document.getElementById('orderModal').classList.remove('show');}
+function submitOrder(){
+  const nev=document.getElementById('oNev').value.trim();
+  const email=document.getElementById('oEmail').value.trim();
+  if(!nev||!email){alert('Kérlek add meg a neved és email címed!');return;}
+  cart=[];updCart();
+  closeOrder();
+  showToast('✓ Megrendelés elküldve! Hamarosan felvesszük veled a kapcsolatot.','grn');
+}
+
+function showToast(msg,type){
+  const col=type==='grn'?'#22c46a':type==='acc'?'#ff4422':'#d4a020';
+  const m=document.createElement('div');
+  m.style.cssText=`position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:${col};color:#fff;padding:13px 26px;font-family:Barlow Condensed,sans-serif;font-weight:700;font-size:0.95rem;letter-spacing:3px;text-transform:uppercase;z-index:9999;box-shadow:0 4px 20px rgba(0,0,0,.4);transition:opacity .3s`;
+  m.textContent=msg;document.body.appendChild(m);
+  setTimeout(()=>{m.style.opacity='0';setTimeout(()=>m.remove(),300);},3000);
+}
+
+document.getElementById('note').addEventListener('input',function(){if(this.value.trim()){this.classList.remove('err');document.getElementById('noteErr').classList.remove('show');}});
+
+draw();
+</script>
+</body>
+</html>
